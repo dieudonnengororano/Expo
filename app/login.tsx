@@ -1,15 +1,16 @@
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import app from "../firebaseConfig";
 
@@ -20,7 +21,18 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
+  const [currentTime, setCurrentTime] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // Optional: Show current time
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date();
+      setCurrentTime(now.toLocaleTimeString());
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleLogin = () => {
     if (!email || !password) {
@@ -28,20 +40,24 @@ export default function LoginScreen() {
       return;
     }
 
+    setLoading(true);
     signInWithEmailAndPassword(auth, email, password)
-      .then(() => {
-        Alert.alert("Welcome Back!", `Hello ${email}!`);
-        router.push("/home"); // navigate to home
+      .then((userCredential) => {
+        Alert.alert("Welcome Back!", `Hello ${userCredential.user.email}!`);
+        router.push("/home"); // Navigate to home
       })
       .catch((error) => {
-        Alert.alert("Login Failed", error.message);
-      });
+        Alert.alert("Login Error", error.message);
+      })
+      .finally(() => setLoading(false));
   };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.content}>
+        {/* Header */}
         <View style={styles.header}>
+          <Text style={styles.time}>{currentTime}</Text>
           <Text style={styles.brand}>BurBest</Text>
           <Text style={styles.title}>Welcome back!</Text>
         </View>
@@ -52,8 +68,8 @@ export default function LoginScreen() {
           style={styles.input}
           value={email}
           onChangeText={setEmail}
-          keyboardType="email-address"
           autoCapitalize="none"
+          keyboardType="email-address"
         />
 
         {/* Password Input with Eye Toggle */}
@@ -96,9 +112,13 @@ export default function LoginScreen() {
         </View>
 
         {/* Login Button */}
-        <TouchableOpacity style={styles.buttonPrimary} onPress={handleLogin}>
-          <Text style={styles.buttonText}>Login</Text>
-        </TouchableOpacity>
+        {loading ? (
+          <ActivityIndicator size="large" color="#0000ff" style={{ marginVertical: 10 }} />
+        ) : (
+          <TouchableOpacity style={styles.buttonPrimary} onPress={handleLogin}>
+            <Text style={styles.buttonText}>Login</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Footer - Signup */}
         <View style={styles.footer}>
@@ -151,19 +171,57 @@ export default function LoginScreen() {
   );
 }
 
+// Styles (same as your previous design)
 const styles = StyleSheet.create({
-  container: { flexGrow: 1, padding: 24, backgroundColor: "#FFFFFF", justifyContent: "space-between" },
-  content: { flexGrow: 1 },
-  bottomSection: { alignItems: "center", marginTop: 40, marginBottom: 20 },
-  header: { alignItems: "flex-start", marginBottom: 20 },
+  container: {
+    flexGrow: 1,
+    padding: 24,
+    backgroundColor: "#FFFFFF",
+    justifyContent: "space-between",
+  },
+  content: {
+    flexGrow: 1,
+  },
+  bottomSection: {
+    alignItems: "center",
+    marginTop: 40,
+    marginBottom: 20,
+  },
+  header: {
+    alignItems: "flex-start",
+    marginBottom: 20,
+  },
+  time: { color: "#666", fontSize: 13, marginBottom: 8 },
   brand: { fontSize: 22, fontWeight: "700", color: "black" },
   title: { fontSize: 28, fontWeight: "700", marginVertical: 20 },
   inputWrapper: { position: "relative", marginBottom: 12 },
   eyeIcon: { position: "absolute", right: 14, top: "35%" },
-  input: { borderWidth: 1, borderColor: "#ddd", borderRadius: 8, paddingHorizontal: 14, paddingVertical: 10, marginBottom: 12 },
-  row: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: 16 },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ddd",
+    borderRadius: 8,
+    paddingHorizontal: 14,
+    paddingVertical: 10,
+    marginBottom: 12,
+  },
+  row: {
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
+    marginBottom: 16,
+  },
   rememberBox: { flexDirection: "row", alignItems: "center" },
-  checkbox: { width: 18, height: 18, borderWidth: 1, borderColor: "#999", borderRadius: 4, justifyContent: "center", alignItems: "center", backgroundColor: "#fff", marginRight: 6 },
+  checkbox: {
+    width: 18,
+    height: 18,
+    borderWidth: 1,
+    borderColor: "#999",
+    borderRadius: 4,
+    justifyContent: "center",
+    alignItems: "center",
+    backgroundColor: "#fff",
+    marginRight: 6,
+  },
   checkboxChecked: { backgroundColor: "#A9E59F", borderColor: "#7BC47F" },
   rememberText: { marginLeft: 0, color: "#444" },
   buttonPrimary: { backgroundColor: "#C6EE87", paddingVertical: 14, borderRadius: 8, marginTop: 6 },
@@ -174,7 +232,18 @@ const styles = StyleSheet.create({
   line: { flex: 1, height: 1, backgroundColor: "#ccc" },
   dividerText: { marginHorizontal: 8, color: "#666", fontSize: 14 },
   socialSection: { marginTop: 10, marginBottom: 20 },
-  socialButton: { flexDirection: "row", alignItems: "center", justifyContent: "center", backgroundColor: "#fff", borderWidth: 1, borderColor: "#ccc", borderRadius: 8, paddingVertical: 14, marginBottom: 12, position: "relative" },
+  socialButton: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: "#fff",
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 8,
+    paddingVertical: 14,
+    marginBottom: 12,
+    position: "relative",
+  },
   socialLogoLeft: { position: "absolute", left: 16 },
   socialText: { color: "black", fontWeight: "600", textAlign: "center", flex: 1 },
   terms: { textAlign: "center", color: "#666", fontSize: 13, lineHeight: 18 },

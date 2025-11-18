@@ -1,15 +1,16 @@
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
 import { createUserWithEmailAndPassword, getAuth } from "firebase/auth";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
-    Alert,
-    ScrollView,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  ActivityIndicator,
+  Alert,
+  ScrollView,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import app from "../firebaseConfig";
 
@@ -21,35 +22,49 @@ export default function SignUpScreen() {
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
-
-  // Password visibility toggles
+  const [finlandTime, setFinlandTime] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
+  const [loading, setLoading] = useState(false);
+
+  // Optional: Finland time
+  useEffect(() => {
+    const interval = setInterval(() => {
+      const now = new Date();
+      setFinlandTime(now.toLocaleTimeString("en-GB", { timeZone: "Europe/Helsinki" }));
+    }, 1000);
+    return () => clearInterval(interval);
+  }, []);
 
   const handleSignUp = () => {
     if (!email || !username || !password || !confirm) {
       Alert.alert("Missing fields", "Please fill all fields.");
       return;
     }
+
     if (password !== confirm) {
       Alert.alert("Passwords don't match");
       return;
     }
 
+    setLoading(true);
     createUserWithEmailAndPassword(auth, email, password)
-      .then(() => {
+      .then((userCredential) => {
         Alert.alert("Account created", `Welcome, ${username}!`);
-        router.push("/login"); // navigate to login page
+        router.push("/login");
       })
       .catch((error) => {
-        Alert.alert("Signup failed", error.message);
-      });
+        Alert.alert("Signup Error", error.message);
+      })
+      .finally(() => setLoading(false));
   };
 
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.content}>
+        {/* Header */}
         <View style={styles.header}>
+          <Text style={styles.time}>{finlandTime}</Text>
           <Text style={styles.brand}>BurBest</Text>
           <Text style={styles.title}>Let’s get started!</Text>
         </View>
@@ -60,8 +75,8 @@ export default function SignUpScreen() {
           style={styles.input}
           value={email}
           onChangeText={setEmail}
-          keyboardType="email-address"
           autoCapitalize="none"
+          keyboardType="email-address"
         />
         <TextInput
           placeholder="Create username"
@@ -70,7 +85,7 @@ export default function SignUpScreen() {
           onChangeText={setUsername}
         />
 
-        {/* Set Password with eye toggle */}
+        {/* Password Input */}
         <View style={styles.inputWrapper}>
           <TextInput
             placeholder="Set password"
@@ -91,7 +106,7 @@ export default function SignUpScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Confirm Password with eye toggle */}
+        {/* Confirm Password Input */}
         <View style={styles.inputWrapper}>
           <TextInput
             placeholder="Confirm password"
@@ -113,9 +128,13 @@ export default function SignUpScreen() {
         </View>
 
         {/* Sign Up Button */}
-        <TouchableOpacity style={styles.buttonPrimary} onPress={handleSignUp}>
-          <Text style={styles.buttonText}>Sign Up</Text>
-        </TouchableOpacity>
+        {loading ? (
+          <ActivityIndicator size="large" color="#0000ff" style={{ marginVertical: 10 }} />
+        ) : (
+          <TouchableOpacity style={styles.buttonPrimary} onPress={handleSignUp}>
+            <Text style={styles.buttonText}>Sign Up</Text>
+          </TouchableOpacity>
+        )}
 
         {/* Footer Login */}
         <View style={styles.footer}>
@@ -156,7 +175,7 @@ export default function SignUpScreen() {
         </View>
       </View>
 
-      {/* Terms at bottom */}
+      {/* Terms */}
       <View style={styles.bottomSection}>
         <Text style={styles.terms}>
           By signing in, you agree to our{" "}
@@ -168,17 +187,13 @@ export default function SignUpScreen() {
   );
 }
 
-// Styles remain the same as your previous SignUpScreen
+// Styles remain same as your previous design
 const styles = StyleSheet.create({
-  container: {
-    flexGrow: 1,
-    padding: 24,
-    backgroundColor: "#fff",
-    justifyContent: "space-between",
-  },
+  container: { flexGrow: 1, padding: 24, backgroundColor: "#fff", justifyContent: "space-between" },
   content: { flexGrow: 1 },
   bottomSection: { alignItems: "center", marginTop: 40, marginBottom: 20 },
   header: { alignItems: "flex-start", marginBottom: 20 },
+  time: { color: "#666", fontSize: 16, fontWeight: "600", marginBottom: 8 },
   brand: { fontSize: 22, fontWeight: "700", color: "black" },
   title: { fontSize: 28, fontWeight: "700", marginVertical: 20 },
   inputWrapper: { position: "relative", marginBottom: 12 },
