@@ -11,6 +11,7 @@ const firebaseConfig = {
   // measurementId is optional and not needed in Expo
 };
 
+
 const app = initializeApp(firebaseConfig);
 
 export default app;
