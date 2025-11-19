@@ -44,7 +44,7 @@ export default function LoginScreen() {
     signInWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
         Alert.alert("Welcome Back!", `Hello ${userCredential.user.email}!`);
-        router.push("/home"); // Navigate to home
+        router.push("/Profile"); // Navigate to home
       })
       .catch((error) => {
         Alert.alert("Login Error", error.message);
