@@ -1,203 +1,155 @@
-import { Ionicons, MaterialIcons } from "@expo/vector-icons";
-import React from "react";
-import {
-  Dimensions,
-  FlatList,
-  Image,
-  SafeAreaView,
-  ScrollView,
-  StatusBar,
-  StyleSheet,
-  Text,
-  TouchableOpacity,
-  View,
-} from "react-native";
+import React from 'react';
+import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 
-// PHOTO GRID WITH UNIQUE IMAGES
-const photos = Array.from({ length: 12 }, (_, i) => ({
-  id: i.toString(),
-  src: { uri: `https://i.pravatar.cc/150?img=${i + 1}` }, // unique avatar per item
-}));
-
-// MAIN PROFILE AVATAR (use the first photo)
-const avatarSource = photos[0].src;
-
-const screenWidth = Dimensions.get("window").width;
-const GRID_ITEM_SIZE = Math.floor((screenWidth - 40) / 3); // 3 columns
-
-export default function App() {
+const App = () => {
   return (
-    <SafeAreaView style={styles.safe}>
-      <StatusBar barStyle="dark-content" />
-      <ScrollView contentContainerStyle={styles.container}>
-        
-        {/* Header */}
-        <View style={styles.header}>
-          <TouchableOpacity style={styles.headerLeft}>
-            <Ionicons name="chevron-back" size={26} color="#222" />
-          </TouchableOpacity>
+    <View style={styles.container}>
+      <View style={styles.header}>
+        {/* Row for Username and Edit Profile button */}
+        <View style={styles.row}>
+          <Text style={styles.username}>Jenny_k09</Text>
 
-          <Text style={styles.headerTitle}>Profile</Text>
-
-          <TouchableOpacity style={styles.headerRight}>
-            <MaterialIcons name="more-vert" size={24} color="#222" />
+          <TouchableOpacity style={styles.button}>
+            <Text style={styles.buttonText}>Edit Profile</Text>
           </TouchableOpacity>
         </View>
 
-        {/* Profile Section */}
-        <View style={styles.profileTop}>
-          <Image source={avatarSource} style={styles.avatar} />
-
-          <View style={styles.profileInfo}>
-            <Text style={styles.name}>Jane Doe</Text>
-            <Text style={styles.handle}>@janedoe</Text>
-
-            <View style={styles.buttonsRow}>
-              <TouchableOpacity style={styles.primaryBtn}>
-                <Text style={styles.primaryBtnText}>Follow</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.secondaryBtn}>
-                <Text style={styles.secondaryBtnText}>Message</Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity style={styles.editBtn}>
-                <Ionicons name="ellipsis-horizontal" size={18} color="#333" />
-              </TouchableOpacity>
-            </View>
-
-            <Text style={styles.bio}>
-              Adventure seeker • Photographer • Coffee lover
-            </Text>
-          </View>
-        </View>
-
-        {/* Stats */}
-        <View style={styles.statsRow}>
-          <View style={styles.stat}>
-            <Text style={styles.statNumber}>128</Text>
-            <Text style={styles.statLabel}>Posts</Text>
-          </View>
-
-          <View style={styles.statDivider} />
-
-          <View style={styles.stat}>
-            <Text style={styles.statNumber}>5.6K</Text>
-            <Text style={styles.statLabel}>Followers</Text>
-          </View>
-
-          <View style={styles.statDivider} />
-
-          <View style={styles.stat}>
-            <Text style={styles.statNumber}>312</Text>
-            <Text style={styles.statLabel}>Following</Text>
-          </View>
-        </View>
-
-        {/* Action Buttons */}
-        <View style={styles.actionsRow}>
-          <TouchableOpacity style={styles.actionItem}>
-            <Ionicons name="grid-outline" size={20} color="#222" />
-            <Text style={styles.actionLabel}>Posts</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.actionItem}>
-            <Ionicons name="heart-outline" size={20} color="#222" />
-            <Text style={styles.actionLabel}>Likes</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.actionItem}>
-            <Ionicons name="bookmark-outline" size={20} color="#222" />
-            <Text style={styles.actionLabel}>Saved</Text>
-          </TouchableOpacity>
-        </View>
-
-        {/* PHOTO GRID */}
-        <View style={styles.gridWrap}>
-          <FlatList
-            data={photos}
-            keyExtractor={(item) => item.id}
-            numColumns={3}
-            scrollEnabled={false}
-            renderItem={({ item }) => (
-              <View style={styles.gridItem}>
-                <Image source={item.src} style={styles.gridImage} />
-              </View>
-            )}
+        {/* Row for Profile Image and Profile Name */}
+        <View style={styles.profileRow}>
+          <Image
+            source={require('../assets/images/favicon.png')} // Ensure the path is correct
+            style={styles.profileImage}
           />
+
+          {/* Profile Name and Number Below */}
+          <View style={styles.nameAndNumber}>
+            <Text style={styles.name}>Jenny Kohnhold</Text>
+            <Text style={styles.number}>320</Text>  {/* Number below the name */}
+            
+            <Text style={styles.Following}>Following</Text>
+            <Text style={styles.number1}>400</Text>
+            <Text style={styles.Followers}>Followers</Text>
+            <Text style={styles.number2}>25</Text>
+            <Text style={styles.Posts}>Posts</Text>
+          </View>
         </View>
 
-        <View style={{ height: 40 }} />
-      </ScrollView>
-
-      {/* Bottom Bar */}
-      <View style={styles.bottomBar}>
-        <TouchableOpacity style={styles.tab}>
-          <Ionicons name="home-outline" size={22} color="#444" />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.tab}>
-          <Ionicons name="search-outline" size={22} color="#444" />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.tab}>
-          <Ionicons name="add-circle-outline" size={30} color="#2fbf5b" />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.tab}>
-          <Ionicons name="notifications-outline" size={22} color="#444" />
-        </TouchableOpacity>
-
-        <TouchableOpacity style={styles.tab}>
-          <Ionicons name="person-circle-outline" size={22} color="#444" />
-        </TouchableOpacity>
+        {/* Added Passionate Text Below Profile Image */}
+        <View style={styles.passionateContainer}>
+          <Text style={styles.passionateText}>
+            Passionate about design, photography, and outdoor adventures.
+            Always looking to connect with like-minded people!
+          </Text>
+        </View>
       </View>
-    </SafeAreaView>
+    </View>
   );
-}
+};
 
-// STYLES (unchanged)
+export default App;
+
 const styles = StyleSheet.create({
-  safe: { flex: 1, backgroundColor: "#fff" },
-  container: { paddingHorizontal: 16 },
+  container: {
+    flex: 1,
+    paddingTop: 40,
+    paddingHorizontal: 20,
+  },
 
-  header: { height: 50, flexDirection: "row", alignItems: "center", marginTop: 10 },
-  headerLeft: { width: 40 },
-  headerRight: { width: 40, alignItems: "flex-end" },
-  headerTitle: { flex: 1, fontSize: 18, textAlign: "center", fontWeight: "600" },
+  header: {
+    flex: 1,
+  },
 
-  profileTop: { flexDirection: "row", marginTop: 20 },
-  avatar: { width: 96, height: 96, borderRadius: 12 },
-  profileInfo: { marginLeft: 12, flex: 1 },
+  row: {
+    flexDirection: 'row', // Makes username and button sit beside each other
+    alignItems: 'center',
+    marginBottom: 20, // Adds space between the row and the profile image
+  },
 
-  name: { fontSize: 20, fontWeight: "700" },
-  handle: { fontSize: 13, color: "#666", marginBottom: 8 },
+  username: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#000',
+    marginRight: 10, // Adds space between the username and the button
+  },
 
-  buttonsRow: { flexDirection: "row", alignItems: "center", marginBottom: 6 },
-  primaryBtn: { backgroundColor: "#2fbf5b", paddingVertical: 8, paddingHorizontal: 14, borderRadius: 8 },
-  primaryBtnText: { color: "#fff", fontWeight: "600" },
+  button: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+    backgroundColor: '#C7EE86',
+    marginLeft: 10, // Adjusted for better spacing
+  },
 
-  secondaryBtn: { paddingVertical: 8, paddingHorizontal: 12, borderRadius: 8, borderWidth: 1, borderColor: "#ccc", marginLeft: 8 },
-  secondaryBtnText: { fontWeight: "600" },
+  buttonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#000',
+  },
 
-  editBtn: { marginLeft: 8, padding: 8, backgroundColor: "#eee", borderRadius: 8 },
+  profileRow: {
+    flexDirection: 'row', // Aligns the image and name side by side
+    alignItems: 'center', // Vertically aligns the image and text
+    marginTop: 20, // Adds space between the previous section and the profile row
+  },
 
-  bio: { marginTop: 6, color: "#444" },
+  profileImage: {
+    width: 100, // Adjust to your image size
+    height: 100,
+    borderRadius: 50, // Makes it a circle
+    borderWidth: 2, // Optional: Adds a border around the profile image
+    borderColor: '#ddd', // Border color
+  },
 
-  statsRow: { marginTop: 20, flexDirection: "row", borderWidth: 1, borderColor: "#eee", paddingVertical: 14, borderRadius: 12, justifyContent: "space-around" },
-  stat: { alignItems: "center" },
-  statNumber: { fontSize: 16, fontWeight: "700" },
-  statLabel: { fontSize: 12, color: "#777" },
-  statDivider: { width: 1, backgroundColor: "#eee" },
+  nameAndNumber: {
+    flexDirection: 'column', // This stacks the name and number vertically
+    marginLeft: 20, // Adds space between the image and the name
+    justifyContent: 'center',
+  },
 
-  actionsRow: { marginTop: 20, flexDirection: "row", justifyContent: "space-around" },
-  actionItem: { alignItems: "center" },
-  actionLabel: { marginTop: 4, fontSize: 12 },
+  name: {
+    fontSize: 20,
+    fontWeight: 'bold',
+  },
 
-  gridWrap: { marginTop: 20 },
-  gridItem: { width: GRID_ITEM_SIZE, height: GRID_ITEM_SIZE, margin: 4, borderRadius: 8, overflow: "hidden" },
-  gridImage: { width: "100%", height: "100%" },
+  number: {
+    marginTop: 20,  // Adds space between the name and the number
+    marginLeft: 15,
+  },
 
-  bottomBar: { height: 60, borderTopWidth: 1, borderColor: "#eee", flexDirection: "row", alignItems: "center", justifyContent: "space-around" },
-  tab: { width: 50, alignItems: "center" },
+  Following: {
+    marginTop: 5,
+  },
+
+  number1: {
+    marginLeft: 100,
+    marginTop: -46,
+  },
+
+  Followers: {
+    marginLeft: 80,
+    marginTop: 9,
+  },
+
+  number2: {
+    marginLeft: 175,
+    marginTop: -47,
+  },
+
+  Posts: {
+    marginLeft: 165,
+    marginTop: 10,
+  },
+
+  // Add new style for passionate text
+  passionateContainer: {
+    marginTop: 30, // Space between the profile info and passionate text
+    alignItems: 'flex-start', // Align passionate text to the left
+  },
+
+  passionateText: {
+    fontSize: 16,
+    fontStyle: 'italic',
+    color: 'black',  // Black color to distinguish the passionate statement
+    marginLeft: 0,  // Remove left margin to make it start exactly like the username
+  },
 });
