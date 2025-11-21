@@ -1,5 +1,6 @@
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import Icon from 'react-native-vector-icons/FontAwesome';
 
 const App = () => {
   return (
@@ -17,15 +18,12 @@ const App = () => {
         {/* Row for Profile Image and Profile Name */}
         <View style={styles.profileRow}>
           <Image
-            source={require('../assets/images/favicon.png')} // Ensure the path is correct
+            source={require('../assets/images/favicon.png')}
             style={styles.profileImage}
           />
-
-          {/* Profile Name and Number Below */}
           <View style={styles.nameAndNumber}>
             <Text style={styles.name}>Jenny Kohnhold</Text>
-            <Text style={styles.number}>320</Text>  {/* Number below the name */}
-            
+            <Text style={styles.number}>320</Text>
             <Text style={styles.Following}>Following</Text>
             <Text style={styles.number1}>400</Text>
             <Text style={styles.Followers}>Followers</Text>
@@ -34,13 +32,77 @@ const App = () => {
           </View>
         </View>
 
-        {/* Added Passionate Text Below Profile Image */}
+        {/* Passionate Text */}
         <View style={styles.passionateContainer}>
           <Text style={styles.passionateText}>
             Passionate about design, photography, and outdoor adventures.
             Always looking to connect with like-minded people!
           </Text>
         </View>
+
+        {/* Image Rows */}
+        <View style={styles.imageContainer}>
+          <View style={styles.imageRow}>
+            <View style={styles.imageBox}>
+              <Image
+                source={require('../assets/images/android-icon-background.png')}
+                style={styles.image}
+              />
+            </View>
+            <View style={styles.imageBox}>
+              <Image
+                source={require('../assets/images/android-icon-background.png')}
+                style={styles.image}
+              />
+            </View>
+            <View style={styles.imageBox}>
+              <Image
+                source={require('../assets/images/android-icon-background.png')}
+                style={styles.image}
+              />
+            </View>
+          </View>
+          <View style={styles.imageRow}>
+            <View style={styles.imageBox}>
+              <Image
+                source={require('../assets/images/android-icon-background.png')}
+                style={styles.image}
+              />
+            </View>
+            <View style={styles.imageBox}>
+              <Image
+                source={require('../assets/images/android-icon-background.png')}
+                style={styles.image}
+              />
+            </View>
+            <View style={styles.imageBox}>
+              <Image
+                source={require('../assets/images/android-icon-background.png')}
+                style={styles.image}
+              />
+            </View>
+          </View>
+        </View>
+      </View>
+
+      {/* Footer with Circular Eye Icon */}
+      <View style={styles.footer}>
+        <TouchableOpacity style={styles.iconContainer}>
+          <Icon name="home" size={30} color="#000" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconContainer}>
+          <View style={styles.circleIcon}>
+            <Icon name="eye" size={30} color="#fff" />
+          </View>
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconContainer}>
+          <Icon name="plus-square" size={30} color="#000" />
+        </TouchableOpacity>
+        <TouchableOpacity style={styles.iconContainer}>
+          <View style={styles.greenSquare}>
+            <Icon name="user" size={20} color="#fff" />
+          </View>
+        </TouchableOpacity>
       </View>
     </View>
   );
@@ -54,102 +116,138 @@ const styles = StyleSheet.create({
     paddingTop: 40,
     paddingHorizontal: 20,
   },
-
   header: {
     flex: 1,
   },
-
   row: {
-    flexDirection: 'row', // Makes username and button sit beside each other
+    flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 20, // Adds space between the row and the profile image
+    marginBottom: 20,
   },
-
   username: {
     fontSize: 20,
     fontWeight: 'bold',
     color: '#000',
-    marginRight: 10, // Adds space between the username and the button
+    marginRight: 10,
   },
-
   button: {
     paddingHorizontal: 12,
     paddingVertical: 4,
     borderRadius: 12,
     backgroundColor: '#C7EE86',
-    marginLeft: 10, // Adjusted for better spacing
+    marginLeft: 10,
   },
-
   buttonText: {
     fontSize: 14,
     fontWeight: '600',
     color: '#000',
   },
-
   profileRow: {
-    flexDirection: 'row', // Aligns the image and name side by side
-    alignItems: 'center', // Vertically aligns the image and text
-    marginTop: 20, // Adds space between the previous section and the profile row
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20,
   },
-
   profileImage: {
-    width: 100, // Adjust to your image size
+    width: 100,
     height: 100,
-    borderRadius: 50, // Makes it a circle
-    borderWidth: 2, // Optional: Adds a border around the profile image
-    borderColor: '#ddd', // Border color
+    borderRadius: 50,
+    borderWidth: 2,
+    borderColor: '#ddd',
   },
-
   nameAndNumber: {
-    flexDirection: 'column', // This stacks the name and number vertically
-    marginLeft: 20, // Adds space between the image and the name
+    flexDirection: 'column',
+    marginLeft: 20,
     justifyContent: 'center',
   },
-
   name: {
     fontSize: 20,
     fontWeight: 'bold',
   },
-
   number: {
-    marginTop: 20,  // Adds space between the name and the number
+    marginTop: 20,
     marginLeft: 15,
   },
-
   Following: {
     marginTop: 5,
   },
-
   number1: {
     marginLeft: 100,
     marginTop: -46,
   },
-
   Followers: {
     marginLeft: 80,
     marginTop: 9,
   },
-
   number2: {
     marginLeft: 175,
     marginTop: -47,
   },
-
   Posts: {
     marginLeft: 165,
     marginTop: 10,
   },
-
-  // Add new style for passionate text
   passionateContainer: {
-    marginTop: 30, // Space between the profile info and passionate text
-    alignItems: 'flex-start', // Align passionate text to the left
+    marginTop: 30,
+    alignItems: 'flex-start',
   },
-
   passionateText: {
     fontSize: 16,
     fontStyle: 'italic',
-    color: 'black',  // Black color to distinguish the passionate statement
-    marginLeft: 0,  // Remove left margin to make it start exactly like the username
+    color: 'black',
+  },
+  imageContainer: {
+    marginTop: 30,
+    width: '100%',
+    alignItems: 'center',
+  },
+  imageRow: {
+    flexDirection: 'row',
+    width: '100%',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  imageBox: {
+    width: '32%',
+    height: 150,
+    backgroundColor: '#f0f0f0',
+    justifyContent: 'center',
+    alignItems: 'center',
+    overflow: 'hidden',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    alignItems: 'center',
+    paddingVertical: 10,
+    borderTopWidth: 1,
+    borderTopColor: '#ddd',
+    backgroundColor: '#fff',
+  },
+  iconContainer: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    width: 60,
+    height: 60,
+  },
+  greenSquare: {
+    backgroundColor: '#4CAF50',
+    width: 40,
+    height: 40,
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  circleIcon: {
+    backgroundColor: '#000', // Black background for the eye icon
+    width: 50, // Make it a circle
+    height: 50,
+    borderRadius: 25, // Border radius to make it circular
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });
