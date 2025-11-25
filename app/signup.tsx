@@ -1,6 +1,10 @@
 import { FontAwesome, Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
 import { createUserWithEmailAndPassword, getAuth } from "firebase/auth";
+
+
+
+
 import React, { useEffect, useState } from "react";
 import {
   ActivityIndicator,
