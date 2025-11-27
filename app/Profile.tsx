@@ -1,12 +1,19 @@
 // ProfileScreen.tsx
-import { useRouter } from 'expo-router'; // For navigation
+import { useRouter } from 'expo-router';
 import React from 'react';
 import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 
+// Firebase imports
+import { onAuthStateChanged } from "firebase/auth";
+import { doc, getDoc } from "firebase/firestore";
+import { auth, db } from "../firebaseConfig";
+
 const ProfileScreen = () => {
   const [activeTab, setActiveTab] = React.useState('grid');
-  const router = useRouter(); // Initialize router
+  const [profile, setProfile] = React.useState<any>(null);
+  const [loading, setLoading] = React.useState(true);
+  const router = useRouter();
 
   const hobbies = [
     "Dancing", "Baking", "Pottery",
@@ -22,6 +29,31 @@ const ProfileScreen = () => {
     hobbies.slice(7, 10),
   ];
 
+  // Fetch user profile on mount
+  React.useEffect(() => {
+    const unsubscribe = onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        const ref = doc(db, "users", user.uid);
+        const snap = await getDoc(ref);
+        if (snap.exists()) {
+          setProfile(snap.data());
+        }
+      }
+      setLoading(false);
+    });
+
+    return unsubscribe;
+  }, []);
+
+  // Show loading indicator while fetching
+  if (loading) {
+    return (
+      <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+        <Text>Loading profile...</Text>
+      </View>
+    );
+  }
+
   return (
     <View style={styles.container}>
       {/* HEADER */}
@@ -29,7 +61,7 @@ const ProfileScreen = () => {
         <View style={styles.row}>
           {/* Left side: Username + Edit Profile */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
-            <Text style={styles.username}>Jenny_k09</Text>
+            <Text style={styles.username}>{profile?.username}</Text>
             <TouchableOpacity style={styles.button}>
               <Text style={styles.buttonText}>Edit Profile</Text>
             </TouchableOpacity>
@@ -38,7 +70,7 @@ const ProfileScreen = () => {
           {/* Right side: Settings button */}
           <TouchableOpacity 
             style={styles.settingsButton} 
-            onPress={() => router.push('/logout')} // Navigate to logout.tsx
+            onPress={() => router.push('/logout')}
           >
             <Icon name="cog" size={26} color="#000" />
           </TouchableOpacity>
@@ -48,12 +80,12 @@ const ProfileScreen = () => {
         <View style={styles.profileRow}>
           <Image source={require('../assets/images/favicon.png')} style={styles.profileImage} />
           <View style={styles.nameAndNumber}>
-            <Text style={styles.username}>Jenny Kohnhold</Text>
-            <Text style={styles.number}>320</Text>
+            <Text style={styles.username}>{profile?.fullName || profile?.username || "Add your name"}</Text>
+            <Text style={styles.number}>{profile?.following}</Text>
             <Text style={styles.Following}>Following</Text>
-            <Text style={styles.number1}>400</Text>
+            <Text style={styles.number1}>{profile?.followers}</Text>
             <Text style={styles.Followers}>Followers</Text>
-            <Text style={styles.number2}>25</Text>
+            <Text style={styles.number2}>{profile?.posts}</Text>
             <Text style={styles.Posts}>Posts</Text>
           </View>
         </View>
@@ -61,7 +93,7 @@ const ProfileScreen = () => {
         {/* BIO */}
         <View style={styles.passionateContainer}>
           <Text style={styles.passionateText}>
-            Passionate about design, photography, and outdoor adventures. Always looking to connect with like-minded people!
+            {profile?.bio || "No bio yet"}
           </Text>
         </View>
 
@@ -133,36 +165,170 @@ const ProfileScreen = () => {
 
 export default ProfileScreen;
 
+// Styles remain unchanged
 const styles = StyleSheet.create({
-  container: { flex: 1, paddingTop: 40, paddingHorizontal: 20 },
-  header: { flex: 1 },
-  row: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginBottom: 20 },
-  username: { fontSize: 20, fontWeight: 'bold', color: '#000' },
-  button: { paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, backgroundColor: '#C7EE86', marginLeft: 10 },
-  buttonText: { fontSize: 14, fontWeight: '600', color: '#000' },
-  settingsButton: { padding: 8, borderRadius: 10, justifyContent: 'center', alignItems: 'center' },
-  profileRow: { flexDirection: 'row', alignItems: 'center', marginTop: 20 },
-  profileImage: { width: 100, height: 100, borderRadius: 50, borderWidth: 2, borderColor: '#ddd' },
-  nameAndNumber: { marginLeft: 20 },
-  Following: { marginTop: 5 },
-  number1: { marginLeft: 100, marginTop: -46 },
-  Followers: { marginLeft: 80, marginTop: 9 },
-  number2: { marginLeft: 175, marginTop: -47 },
-  Posts: { marginLeft: 165, marginTop: 10 },
-  passionateContainer: { marginTop: 30 },
-  passionateText: { fontSize: 16, fontStyle: 'italic', color: 'black' },
-  profileTabs: { flexDirection: 'row', justifyContent: 'space-between', marginTop: 20, paddingHorizontal: 20 },
-  tabContainer: { alignItems: 'center', flex: 1 },
-  activeLine: { height: 2, backgroundColor: '#000', width: '100%', marginTop: 5, borderRadius: 1 },
-  imageContainer: { marginTop: 20 },
-  imageRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
-  imageBox: { width: '32%', height: 100, borderRadius: 10, overflow: 'hidden', backgroundColor: '#eee' },
-  image: { width: '100%', height: '100%', resizeMode: 'cover' },
-  wordsContainer: { marginTop: 20 },
-  wordsRow: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 10 },
-  wordBox: { flex: 1, backgroundColor: '#C6EE87', marginHorizontal: 5, paddingVertical: 10, borderRadius: 5, alignItems: 'center' },
-  wordText: { color: 'black', fontWeight: 'bold', fontSize: 14, textAlign: 'center' },
-  footer: { flexDirection: 'row', justifyContent: 'space-evenly', paddingVertical: 15, borderTopWidth: 1, borderColor: '#ddd', backgroundColor: '#fff', borderRadius: 20 },
-  iconContainer: { width: 60, height: 60, justifyContent: 'center', alignItems: 'center' },
-  greenSquare: { width: 40, height: 40, backgroundColor: '#4CAF50', borderRadius: 5, justifyContent: 'center', alignItems: 'center' },
+  container: {
+    flex: 1,
+    paddingTop: 40,
+    paddingHorizontal: 20,
+  },
+  header: {
+    flex: 1,
+  },
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 20,
+  },
+  username: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#000',
+  },
+  button: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+    backgroundColor: '#C7EE86',
+    marginLeft: 10,
+  },
+  buttonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#000',
+  },
+  settingsButton: {
+    padding: 8,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20,
+  },
+  profileImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 2,
+    borderColor: '#ddd',
+  },
+  nameAndNumber: {
+    marginLeft: 20,
+  },
+  Following: {
+    marginTop: 5,
+  },
+  number: {
+    marginLeft: 0,
+  },
+  number1: {
+    marginLeft: 100,
+    marginTop: -46,
+  },
+  Followers: {
+    marginLeft: 80,
+    marginTop: 9,
+  },
+  number2: {
+    marginLeft: 175,
+    marginTop: -47,
+  },
+  Posts: {
+    marginLeft: 165,
+    marginTop: 10,
+  },
+  passionateContainer: {
+    marginTop: 30,
+  },
+  passionateText: {
+    fontSize: 16,
+    fontStyle: 'italic',
+    color: 'black',
+  },
+  profileTabs: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 20,
+    paddingHorizontal: 20,
+  },
+  tabContainer: {
+    alignItems: 'center',
+    flex: 1,
+  },
+  activeLine: {
+    height: 2,
+    backgroundColor: '#000',
+    width: '100%',
+    marginTop: 5,
+    borderRadius: 1,
+  },
+  imageContainer: {
+    marginTop: 20,
+  },
+  imageRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  imageBox: {
+    width: '32%',
+    height: 100,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#eee',
+  },
+  image: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+  wordsContainer: {
+    marginTop: 20,
+  },
+  wordsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+  wordBox: {
+    flex: 1,
+    backgroundColor: '#C6EE87',
+    marginHorizontal: 5,
+    paddingVertical: 10,
+    borderRadius: 5,
+    alignItems: 'center',
+  },
+  wordText: {
+    color: 'black',
+    fontWeight: 'bold',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    paddingVertical: 15,
+    borderTopWidth: 1,
+    borderColor: '#ddd',
+    backgroundColor: '#fff',
+    borderRadius: 20,
+  },
+  iconContainer: {
+    width: 60,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  greenSquare: {
+    width: 40,
+    height: 40,
+    backgroundColor: '#4CAF50',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
 });
