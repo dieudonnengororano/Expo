@@ -81,13 +81,28 @@ const SettingsScreen = () => {
         <Text style={styles.logoutText}>Logout</Text>
       </TouchableOpacity>
 
-      {/* ===== BOTTOM NAV PLACEHOLDER ===== */}
+      {/* ===== BOTTOM NAV ===== */}
       <View style={styles.bottomNav}>
-        <Ionicons name="home-outline" size={24} />
-        <Ionicons name="compass-outline" size={24} />
-        <Ionicons name="add" size={28} />
-        <Ionicons name="notifications-outline" size={24} />
-        <Ionicons name="person-outline" size={24} />
+        <TouchableOpacity onPress={() => router.push("/Home")}>
+          <Ionicons name="home-outline" size={24} />
+        </TouchableOpacity>
+        <TouchableOpacity>
+          <Ionicons name="compass-outline" size={24} />
+        </TouchableOpacity>
+
+        {/* ADD ICON WRAPPED IN BLACK SQUARE */}
+        <TouchableOpacity>
+          <View style={styles.blackSquare}>
+            <Ionicons name="add" size={28} color="white" />
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push("/Notification")}>
+          <Ionicons name="notifications-outline" size={24} />
+        </TouchableOpacity>
+        <TouchableOpacity>
+          <Ionicons name="person-outline" size={24} />
+        </TouchableOpacity>
       </View>
 
     </View>
@@ -162,5 +177,14 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderColor: '#eee',
     backgroundColor: 'white',
+  },
+
+  blackSquare: {
+    width: 40,
+    height: 40,
+    backgroundColor: 'black',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 });

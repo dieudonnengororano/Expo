@@ -1,0 +1,256 @@
+import { Ionicons } from "@expo/vector-icons";
+import { useRouter } from "expo-router"; // <- added for navigation
+import React from "react";
+import {
+    FlatList,
+    Image,
+    SafeAreaView,
+    StyleSheet,
+    Text,
+    TouchableOpacity,
+    View,
+} from "react-native";
+
+/* ================== DUMMY DATA ================== */
+
+const weekData = [
+  {
+    id: "1",
+    user: "sarah_020",
+    action: "liked your post.",
+    time: "1h",
+    avatar: "https://randomuser.me/api/portraits/women/1.jpg",
+    post: "https://images.unsplash.com/photo-1520975682030-63ff94aa2e50",
+  },
+  {
+    id: "2",
+    user: "jessy.19",
+    action: "liked your post.",
+    time: "2h",
+    avatar: "https://randomuser.me/api/portraits/women/2.jpg",
+    post: "https://images.unsplash.com/photo-1524593166156-312f362cada0",
+  },
+  {
+    id: "3",
+    user: "michael_24",
+    action: "started following you.",
+    time: "5h",
+    avatar: "https://randomuser.me/api/portraits/men/3.jpg",
+    follow: true,
+  },
+  {
+    id: "4",
+    user: "jkenny",
+    action: "liked your post.",
+    time: "23h",
+    avatar: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+    post: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+  },
+];
+
+const monthData = [
+  {
+    id: "5",
+    user: "eleoars_iii",
+    action: "mentioned you in a comment.",
+    time: "1w",
+    avatar: "https://randomuser.me/api/portraits/women/5.jpg",
+  },
+];
+
+/* ================== COMPONENT ================== */
+
+export default function Notifications() {
+  const router = useRouter(); // <- initialize router
+
+  return (
+    <SafeAreaView style={styles.container}>
+      {/* HEADER */}
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Notifications</Text>
+      </View>
+
+      <FlatList
+        ListHeaderComponent={
+          <>
+            {/* THIS WEEK */}
+            <Text style={styles.sectionTitle}>This Week</Text>
+
+            {weekData.map((item) => (
+              <View key={item.id} style={styles.row}>
+                <Image source={{ uri: item.avatar }} style={styles.avatar} />
+
+                <View style={styles.textBox}>
+                  <Text style={styles.text}>
+                    <Text style={styles.username}>{item.user}</Text>{" "}
+                    {item.action}{" "}
+                    <Text style={styles.time}>{item.time}</Text>
+                  </Text>
+                </View>
+
+                {item.follow ? (
+                  <TouchableOpacity style={styles.followBtn}>
+                    <Text style={styles.followText}>Follow</Text>
+                  </TouchableOpacity>
+                ) : (
+                  <Image source={{ uri: item.post }} style={styles.postImg} />
+                )}
+              </View>
+            ))}
+
+            {/* THIS MONTH */}
+            <Text style={styles.sectionTitle}>This Month</Text>
+
+            {monthData.map((item) => (
+              <View key={item.id} style={styles.row}>
+                <Image source={{ uri: item.avatar }} style={styles.avatar} />
+
+                <View style={styles.textBox}>
+                  <Text style={styles.text}>
+                    <Text style={styles.username}>{item.user}</Text>{" "}
+                    {item.action}{" "}
+                    <Text style={styles.time}>{item.time}</Text>
+                  </Text>
+                </View>
+              </View>
+            ))}
+          </>
+        }
+      />
+
+      {/* BOTTOM NAVIGATION */}
+      <View style={styles.bottomNav}>
+        <TouchableOpacity
+          style={styles.iconContainer}
+          onPress={() => router.push("/Home")} // <- navigate to Home.tsx
+        >
+          <Ionicons name="home-outline" size={32} color="#000" />
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.iconContainer}>
+          <Ionicons name="compass-outline" size={32} color="#000" />
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.addBtn}>
+          <Ionicons name="add" size={32} color="white" />
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.iconContainer}>
+          <View style={styles.greenSquare}>
+            <Ionicons name="notifications-outline" size={32} color="black" />
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity style={styles.iconContainer}>
+          <Ionicons name="person-outline" size={32} color="#000" />
+        </TouchableOpacity>
+      </View>
+    </SafeAreaView>
+  );
+}
+
+/* ================== STYLES ================== */
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
+
+  header: {
+    padding: 16,
+    borderBottomWidth: 1,
+    borderColor: "#eee",
+  },
+
+  headerTitle: {
+    fontSize: 22,
+    fontWeight: "bold",
+  },
+
+  sectionTitle: {
+    fontWeight: "bold",
+    fontSize: 16,
+    marginTop: 20,
+    marginLeft: 16,
+    marginBottom: 10,
+  },
+
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+
+  avatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 30,
+  },
+
+  textBox: {
+    flex: 1,
+    marginLeft: 10,
+  },
+
+  text: {
+    fontSize: 14,
+  },
+
+  username: {
+    fontWeight: "bold",
+  },
+
+  time: {
+    color: "gray",
+    fontSize: 12,
+  },
+
+  postImg: {
+    width: 45,
+    height: 45,
+    borderRadius: 6,
+  },
+
+  followBtn: {
+    backgroundColor: "#A3E635",
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+
+  followText: {
+    fontWeight: "bold",
+  },
+
+  bottomNav: {
+    height: 70,
+    borderTopWidth: 1,
+    borderColor: "#eee",
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
+  },
+
+  iconContainer: {
+    width: 60,
+    height: 60,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  greenSquare: {
+    width: 40,
+    height: 40,
+    backgroundColor: "#4CAF50",
+    borderRadius: 5,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  addBtn: {
+    backgroundColor: "black",
+    padding: 10,
+    borderRadius: 12,
+  },
+});
