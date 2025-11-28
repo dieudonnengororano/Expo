@@ -1,18 +1,17 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router"; // <- added for navigation
+import { useRouter } from "expo-router";
 import React from "react";
 import {
-    FlatList,
-    Image,
-    SafeAreaView,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  FlatList,
+  Image,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 /* ================== DUMMY DATA ================== */
-
 const weekData = [
   {
     id: "1",
@@ -20,7 +19,7 @@ const weekData = [
     action: "liked your post.",
     time: "1h",
     avatar: "https://randomuser.me/api/portraits/women/1.jpg",
-    post: "https://images.unsplash.com/photo-1520975682030-63ff94aa2e50",
+    post: "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=200&q=80",
   },
   {
     id: "2",
@@ -28,7 +27,7 @@ const weekData = [
     action: "liked your post.",
     time: "2h",
     avatar: "https://randomuser.me/api/portraits/women/2.jpg",
-    post: "https://images.unsplash.com/photo-1524593166156-312f362cada0",
+    post: "https://images.unsplash.com/photo-1544367567-0f2fcb009e72?auto=format&fit=crop&w=200&q=80",
   },
   {
     id: "3",
@@ -43,8 +42,8 @@ const weekData = [
     user: "jkenny",
     action: "liked your post.",
     time: "23h",
-    avatar: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
-    post: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee",
+    avatar: "https://randomuser.me/api/portraits/men/4.jpg",
+    post: "https://images.unsplash.com/photo-1508780709619-79562169bc64?auto=format&fit=crop&w=200&q=80",
   },
 ];
 
@@ -59,9 +58,8 @@ const monthData = [
 ];
 
 /* ================== COMPONENT ================== */
-
 export default function Notifications() {
-  const router = useRouter(); // <- initialize router
+  const router = useRouter();
 
   return (
     <SafeAreaView style={styles.container}>
@@ -77,13 +75,16 @@ export default function Notifications() {
             <Text style={styles.sectionTitle}>This Week</Text>
 
             {weekData.map((item) => (
-              <View key={item.id} style={styles.row}>
+              <TouchableOpacity
+                key={item.id}
+                style={styles.row}
+                onPress={() => router.push(`/Profile?uid=${item.id}`)} // Navigate to Profile with uid
+              >
                 <Image source={{ uri: item.avatar }} style={styles.avatar} />
 
                 <View style={styles.textBox}>
                   <Text style={styles.text}>
-                    <Text style={styles.username}>{item.user}</Text>{" "}
-                    {item.action}{" "}
+                    <Text style={styles.username}>{item.user}</Text> {item.action}{" "}
                     <Text style={styles.time}>{item.time}</Text>
                   </Text>
                 </View>
@@ -95,59 +96,66 @@ export default function Notifications() {
                 ) : (
                   <Image source={{ uri: item.post }} style={styles.postImg} />
                 )}
-              </View>
+              </TouchableOpacity>
             ))}
 
             {/* THIS MONTH */}
             <Text style={styles.sectionTitle}>This Month</Text>
 
             {monthData.map((item) => (
-              <View key={item.id} style={styles.row}>
+              <TouchableOpacity
+                key={item.id}
+                style={styles.row}
+                onPress={() => router.push(`/Profile?uid=${item.id}`)} // Navigate to Profile
+              >
                 <Image source={{ uri: item.avatar }} style={styles.avatar} />
 
                 <View style={styles.textBox}>
                   <Text style={styles.text}>
-                    <Text style={styles.username}>{item.user}</Text>{" "}
-                    {item.action}{" "}
+                    <Text style={styles.username}>{item.user}</Text> {item.action}{" "}
                     <Text style={styles.time}>{item.time}</Text>
                   </Text>
                 </View>
-              </View>
+              </TouchableOpacity>
             ))}
           </>
         }
       />
+{/* BOTTOM NAVIGATION */}
+<View style={styles.bottomNav}>
+  <TouchableOpacity
+    style={styles.iconContainer}
+    onPress={() => router.push("/Home")}
+  >
+    <Ionicons name="home-outline" size={32} color="#000" />
+  </TouchableOpacity>
 
-      {/* BOTTOM NAVIGATION */}
-      <View style={styles.bottomNav}>
-        <TouchableOpacity
-          style={styles.iconContainer}
-          onPress={() => router.push("/Home")} // <- navigate to Home.tsx
-        >
-          <Ionicons name="home-outline" size={32} color="#000" />
-        </TouchableOpacity>
+  <TouchableOpacity style={styles.iconContainer}>
+    <Ionicons name="compass-outline" size={32} color="#000" />
+  </TouchableOpacity>
 
-        <TouchableOpacity style={styles.iconContainer}>
-          <Ionicons name="compass-outline" size={32} color="#000" />
-        </TouchableOpacity>
+  <TouchableOpacity style={styles.addBtn}>
+    <Ionicons name="add" size={32} color="white" />
+  </TouchableOpacity>
 
-        <TouchableOpacity style={styles.addBtn}>
-          <Ionicons name="add" size={32} color="white" />
-        </TouchableOpacity>
+  <TouchableOpacity style={styles.iconContainer}>
+    <View style={styles.greenSquare}>
+      <Ionicons name="notifications-outline" size={32} color="black" />
+    </View>
+  </TouchableOpacity>
 
-        <TouchableOpacity style={styles.iconContainer}>
-          <View style={styles.greenSquare}>
-            <Ionicons name="notifications-outline" size={32} color="black" />
-          </View>
-        </TouchableOpacity>
+  <TouchableOpacity
+    style={styles.iconContainer}
+    onPress={() => router.push("/Profile")} // <- UPDATED: navigate to Profile screen
+  >
+    <Ionicons name="person-outline" size={32} color="#000" />
+  </TouchableOpacity>
+</View>
 
-        <TouchableOpacity style={styles.iconContainer}>
-          <Ionicons name="person-outline" size={32} color="#000" />
-        </TouchableOpacity>
-      </View>
     </SafeAreaView>
   );
 }
+
 
 /* ================== STYLES ================== */
 const styles = StyleSheet.create({

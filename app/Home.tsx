@@ -1,13 +1,14 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router"; // <- added for navigation
+import { useRouter } from "expo-router";
 import React from "react";
 import {
-    FlatList,
-    Image,
-    StyleSheet,
-    Text,
-    TouchableOpacity,
-    View,
+  FlatList,
+  Image,
+  Modal,
+  StyleSheet,
+  Text,
+  TouchableOpacity,
+  View,
 } from "react-native";
 
 const DATA = [
@@ -15,26 +16,74 @@ const DATA = [
     id: "1",
     username: "@john_098",
     image:
-      "https://images.unsplash.com/photo-1603052876312-60e5d79f6f7e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MXx8c2thdGVib2FyZGluZ3xlbnwwfHwwfHw%3D&ixlib=rb-4.0.3&q=80&w=1080",
+      "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=500&q=80",
     caption: "Landed my first kickflip today after weeks of practice! 🔥",
     likes: 45,
     comments: 3,
-    category: "Skateboarding",
+    category: "Team",
   },
   {
     id: "2",
     username: "@john_098",
     image:
-      "https://images.unsplash.com/photo-1524593166156-312f362cada0",
-    caption: "Morning yoga flow 🧘‍♀️",
+      "https://c.pxhere.com/photos/81/7b/mountain_biking_cycling_mountain_bike_bike_sport_biking_exercise_cyclist-570039.jpg!d",
+    caption: "Exploring the mountains",
     likes: 75,
     comments: 9,
-    category: "Health",
+    category: "Screen",
+  },
+  {
+    id: "3",
+    username: "@jane_doe",
+    image:
+      "https://images.unsplash.com/photo-1508780709619-79562169bc64?auto=format&fit=crop&w=500&q=80",
+    caption: "Working on new task",
+    likes: 62,
+    comments: 4,
+    category: "Computer",
   },
 ];
 
 export default function App() {
-  const router = useRouter(); // <- initialize router
+  const router = useRouter();
+  const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
+
+  const renderItem = ({ item }: any) => (
+    <View style={styles.card}>
+      {/* CATEGORY TAG */}
+      <View style={styles.tag}>
+        <Text style={styles.tagText}>{item.category}</Text>
+      </View>
+
+      {/* IMAGE */}
+      <TouchableOpacity onPress={() => setSelectedImage(item.image)}>
+        <Image source={{ uri: item.image }} style={styles.image} />
+      </TouchableOpacity>
+
+      {/* CONTENT */}
+      <View style={styles.content}>
+        <Text style={styles.username}>{item.username}</Text>
+        <Text style={styles.caption}>{item.caption}</Text>
+
+        {/* ACTIONS */}
+        <View style={styles.actions}>
+          <TouchableOpacity style={styles.iconRow}>
+            <Ionicons name="heart-outline" size={20} />
+            <Text style={styles.actionText}>{item.likes}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity style={styles.iconRow}>
+            <Ionicons name="chatbubble-outline" size={20} />
+            <Text style={styles.actionText}>{item.comments}</Text>
+          </TouchableOpacity>
+
+          <TouchableOpacity>
+            <Ionicons name="share-social-outline" size={20} />
+          </TouchableOpacity>
+        </View>
+      </View>
+    </View>
+  );
 
   return (
     <View style={styles.container}>
@@ -48,40 +97,7 @@ export default function App() {
         data={DATA}
         keyExtractor={(item) => item.id}
         showsVerticalScrollIndicator={false}
-        renderItem={({ item }) => (
-          <View style={styles.card}>
-            {/* CATEGORY TAG */}
-            <View style={styles.tag}>
-              <Text style={styles.tagText}>{item.category}</Text>
-            </View>
-
-            {/* IMAGE */}
-            <Image source={{ uri: item.image }} style={styles.image} />
-
-            {/* CONTENT */}
-            <View style={styles.content}>
-              <Text style={styles.username}>{item.username}</Text>
-              <Text style={styles.caption}>{item.caption}</Text>
-
-              {/* ACTIONS */}
-              <View style={styles.actions}>
-                <TouchableOpacity style={styles.iconRow}>
-                  <Ionicons name="heart-outline" size={20} />
-                  <Text style={styles.actionText}>{item.likes}</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity style={styles.iconRow}>
-                  <Ionicons name="chatbubble-outline" size={20} />
-                  <Text style={styles.actionText}>{item.comments}</Text>
-                </TouchableOpacity>
-
-                <TouchableOpacity>
-                  <Ionicons name="share-social-outline" size={20} />
-                </TouchableOpacity>
-              </View>
-            </View>
-          </View>
-        )}
+        renderItem={renderItem}
       />
 
       {/* FOOTER */}
@@ -111,7 +127,7 @@ export default function App() {
 
         <TouchableOpacity
           style={styles.iconContainer}
-          onPress={() => router.push("/Notification")} // <- navigates here
+          onPress={() => router.push("/Notification")}
         >
           <Ionicons name="notifications-outline" size={32} color="#000" />
         </TouchableOpacity>
@@ -123,6 +139,24 @@ export default function App() {
           <Ionicons name="person-outline" size={32} color="#000" />
         </TouchableOpacity>
       </View>
+
+      {/* IMAGE MODAL */}
+      <Modal
+        visible={!!selectedImage}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setSelectedImage(null)}
+      >
+        <View style={styles.modalContainer}>
+          <TouchableOpacity
+            style={styles.modalClose}
+            onPress={() => setSelectedImage(null)}
+          >
+            <Text style={{ fontSize: 28, color: "#fff" }}>✕</Text>
+          </TouchableOpacity>
+          <Image source={{ uri: selectedImage! }} style={styles.modalImage} />
+        </View>
+      </Modal>
     </View>
   );
 }
@@ -236,4 +270,14 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     alignItems: "center",
   },
+
+  // --- MODAL STYLES ---
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.95)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  modalImage: { width: "100%", height: "80%", resizeMode: "contain" },
+  modalClose: { position: "absolute", top: 50, right: 20, zIndex: 10 },
 });

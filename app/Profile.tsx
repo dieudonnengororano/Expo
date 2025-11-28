@@ -1,8 +1,8 @@
 // ProfileScreen.tsx
-import { Ionicons } from '@expo/vector-icons'; // For new footer icons
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React from 'react';
-import { Image, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
+import { Image, Modal, StyleSheet, Text, TouchableOpacity, View } from 'react-native';
 import Icon from 'react-native-vector-icons/FontAwesome';
 
 // Firebase imports
@@ -14,6 +14,7 @@ const ProfileScreen = () => {
   const [activeTab, setActiveTab] = React.useState('grid');
   const [profile, setProfile] = React.useState<any>(null);
   const [loading, setLoading] = React.useState(true);
+  const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
   const router = useRouter();
 
   const hobbies = [
@@ -59,12 +60,23 @@ const ProfileScreen = () => {
     );
   }
 
+  const renderImage = (uri: string) => (
+    <TouchableOpacity key={uri} onPress={() => setSelectedImage(uri)} style={styles.imageBox}>
+      <Image source={{ uri }} style={styles.image} />
+    </TouchableOpacity>
+  );
+
+  const gridImages = [
+    "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=500&q=80",
+    "https://c.pxhere.com/photos/81/7b/mountain_biking_cycling_mountain_bike_bike_sport_biking_exercise_cyclist-570039.jpg!d",
+    "https://images.unsplash.com/photo-1508780709619-79562169bc64?auto=format&fit=crop&w=500&q=80"
+  ];
+
   return (
     <View style={styles.container}>
       {/* HEADER */}
       <View style={styles.header}>
         <View style={styles.row}>
-          {/* Left side: Username + Edit Profile */}
           <View style={{ flexDirection: 'row', alignItems: 'center' }}>
             <Text style={styles.username}>{profile?.username}</Text>
             <TouchableOpacity
@@ -75,7 +87,6 @@ const ProfileScreen = () => {
             </TouchableOpacity>
           </View>
 
-          {/* Right side: Settings button */}
           <TouchableOpacity
             style={styles.settingsButton}
             onPress={() => router.push('/logout')}
@@ -93,7 +104,6 @@ const ProfileScreen = () => {
           <View style={{ marginLeft: 20, flex: 1 }}>
             <Text style={styles.username}>{profile?.fullName || profile?.username || "Add your name"}</Text>
 
-            {/* Stats in one row */}
             <View style={styles.statsRow}>
               <View style={styles.statItem}>
                 <Text style={styles.number}>{profile?.following || 0}</Text>
@@ -140,9 +150,7 @@ const ProfileScreen = () => {
         {activeTab === 'grid' && (
           <View style={styles.imageContainer}>
             <View style={styles.imageRow}>
-              <View style={styles.imageBox}><Image source={require('../assets/images/partial-react-logo.png')} style={styles.image} /></View>
-              <View style={styles.imageBox}><Image source={require('../assets/images/partial-react-logo.png')} style={styles.image} /></View>
-              <View style={styles.imageBox}><Image source={require('../assets/images/partial-react-logo.png')} style={styles.image} /></View>
+              {gridImages.map(renderImage)}
             </View>
           </View>
         )}
@@ -150,8 +158,7 @@ const ProfileScreen = () => {
         {activeTab === 'bookmark' && (
           <View style={styles.imageContainer}>
             <View style={styles.imageRow}>
-              <View style={styles.imageBox}><Image source={require('../assets/images/icon.png')} style={styles.image} /></View>
-              <View style={styles.imageBox}><Image source={require('../assets/images/splash-icon.png')} style={styles.image} /></View>
+              {gridImages.map(renderImage)}
             </View>
           </View>
         )}
@@ -198,184 +205,244 @@ const ProfileScreen = () => {
           </View>
         </TouchableOpacity>
       </View>
+
+      {/* IMAGE MODAL */}
+      <Modal
+        visible={!!selectedImage}
+        transparent={true}
+        animationType="fade"
+        onRequestClose={() => setSelectedImage(null)}
+      >
+        <View style={styles.modalContainer}>
+          <TouchableOpacity style={styles.modalClose} onPress={() => setSelectedImage(null)}>
+            <Text style={{ fontSize: 28, color: '#fff' }}>✕</Text>
+          </TouchableOpacity>
+          <Image source={{ uri: selectedImage! }} style={styles.modalImage} />
+        </View>
+      </Modal>
     </View>
   );
 };
 
 export default ProfileScreen;
 
+
+// --- STYLES ---
 const styles = StyleSheet.create({
-  container: { 
-    flex: 1, 
-    paddingTop: 40, 
-    paddingHorizontal: 20 
+  container: {
+    flex: 1,
+    paddingTop: 40,
+    paddingHorizontal: 20,
   },
 
-  header: { flex: 1 },
-
-  row: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    justifyContent: 'space-between', 
-    marginBottom: 20 
+  header: {
+    flex: 1,
   },
 
-  username: { 
-    fontSize: 20, 
-    fontWeight: 'bold', 
-    color: '#000' 
+  row: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    marginBottom: 20,
   },
 
-  button: { 
-    paddingHorizontal: 12, 
-    paddingVertical: 4, 
-    borderRadius: 12, 
-    backgroundColor: '#C7EE86', 
-    marginLeft: 10 
+  username: {
+    fontSize: 20,
+    fontWeight: 'bold',
+    color: '#000',
   },
 
-  buttonText: { 
-    fontSize: 14, 
-    fontWeight: '600', 
-    color: '#000' 
+  button: {
+    paddingHorizontal: 12,
+    paddingVertical: 4,
+    borderRadius: 12,
+    backgroundColor: '#C7EE86',
+    marginLeft: 10,
   },
 
-  settingsButton: { 
-    padding: 8, 
-    borderRadius: 10, 
-    justifyContent: 'center', 
-    alignItems: 'center' 
+  buttonText: {
+    fontSize: 14,
+    fontWeight: '600',
+    color: '#000',
   },
 
-  profileRow: { 
-    flexDirection: 'row', 
-    alignItems: 'center', 
-    marginTop: 20 
+  settingsButton: {
+    padding: 8,
+    borderRadius: 10,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
 
-  profileImage: { 
-    width: 100, 
-    height: 100, 
-    borderRadius: 50, 
-    borderWidth: 2, 
-    borderColor: '#ddd' 
+  profileRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    marginTop: 20,
   },
 
-  nameAndNumber: { marginLeft: 20 },
-
-  statsRow: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    marginTop: 10 
+  profileImage: {
+    width: 100,
+    height: 100,
+    borderRadius: 50,
+    borderWidth: 2,
+    borderColor: '#ddd',
   },
 
-  statItem: { alignItems: 'center', flex: 1 },
-
-  statLabel: { fontSize: 14, color: '#555', marginTop: 2 },
-
-  Following: { marginTop: 5 },
-
-  number: { fontSize: 16, fontWeight: 'bold', textAlign: 'center' },
-  number1: { fontSize: 16, fontWeight: 'bold', textAlign: 'center' },
-  Followers: {},
-  number2: { fontSize: 16, fontWeight: 'bold', textAlign: 'center' },
-  Posts: {},
-
-  passionateContainer: { marginTop: 30 },
-  passionateText: { fontSize: 16, fontStyle: 'italic', color: 'black' },
-
-  profileTabs: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    marginTop: 20, 
-    paddingHorizontal: 20 
+  statsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 10,
   },
 
-  tabContainer: { alignItems: 'center', flex: 1 },
-  activeLine: { 
-    height: 2, 
-    backgroundColor: '#000', 
-    width: '100%', 
-    marginTop: 5, 
-    borderRadius: 1 
+  statItem: {
+    alignItems: 'center',
+    flex: 1,
   },
 
-  imageContainer: { marginTop: 20 },
-  imageRow: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    marginBottom: 10 
+  statLabel: {
+    fontSize: 14,
+    color: '#555',
+    marginTop: 2,
   },
 
-  imageBox: { 
-    width: '32%', 
-    height: 100, 
-    borderRadius: 10, 
-    overflow: 'hidden', 
-    backgroundColor: '#eee' 
+  number: {
+    fontSize: 16,
+    fontWeight: 'bold',
+    textAlign: 'center',
   },
 
-  image: { 
-    width: '100%', 
-    height: '100%', 
-    resizeMode: 'cover' 
+  passionateContainer: {
+    marginTop: 30,
   },
 
-  wordsContainer: { marginTop: 20 },
-  wordsRow: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-between', 
-    marginBottom: 10 
+  passionateText: {
+    fontSize: 16,
+    fontStyle: 'italic',
+    color: 'black',
   },
 
-  wordBox: { 
-    flex: 1, 
-    backgroundColor: '#C6EE87', 
-    marginHorizontal: 5, 
-    paddingVertical: 10, 
-    borderRadius: 5, 
-    alignItems: 'center' 
+  profileTabs: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 20,
+    paddingHorizontal: 20,
   },
 
-  wordText: { 
-    color: 'black', 
-    fontWeight: 'bold', 
-    fontSize: 14, 
-    textAlign: 'center' 
+  tabContainer: {
+    alignItems: 'center',
+    flex: 1,
   },
 
-  footer: { 
-    flexDirection: 'row', 
-    justifyContent: 'space-evenly', 
-    paddingVertical: 15, 
-    borderTopWidth: 1, 
-    borderColor: '#ddd', 
-    backgroundColor: '#fff', 
-    borderRadius: 20 
+  activeLine: {
+    height: 2,
+    backgroundColor: '#000',
+    width: '100%',
+    marginTop: 5,
+    borderRadius: 1,
   },
 
-  iconContainer: { 
-    width: 60, 
-    height: 60, 
-    justifyContent: 'center', 
-    alignItems: 'center' 
+  imageContainer: {
+    marginTop: 20,
   },
 
-  greenSquare: { 
-    width: 40, 
-    height: 40, 
-    backgroundColor: '#4CAF50', 
-    borderRadius: 5, 
-    justifyContent: 'center', 
-    alignItems: 'center' 
+  imageRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
   },
 
-  blackSquare: { 
-    width: 40, 
-    height: 40, 
-    backgroundColor: 'black', 
-    borderRadius: 12, 
-    justifyContent: 'center', 
-    alignItems: 'center' 
+  imageBox: {
+    width: '32%',
+    height: 100,
+    borderRadius: 10,
+    overflow: 'hidden',
+    backgroundColor: '#eee',
+  },
+
+  image: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
+  },
+
+  wordsContainer: {
+    marginTop: 20,
+  },
+
+  wordsRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginBottom: 10,
+  },
+
+  wordBox: {
+    flex: 1,
+    backgroundColor: '#C6EE87',
+    marginHorizontal: 5,
+    paddingVertical: 10,
+    borderRadius: 5,
+    alignItems: 'center',
+  },
+
+  wordText: {
+    color: 'black',
+    fontWeight: 'bold',
+    fontSize: 14,
+    textAlign: 'center',
+  },
+
+  footer: {
+    flexDirection: 'row',
+    justifyContent: 'space-evenly',
+    paddingVertical: 15,
+    borderTopWidth: 1,
+    borderColor: '#ddd',
+    backgroundColor: '#fff',
+    borderRadius: 20,
+  },
+
+  iconContainer: {
+    width: 60,
+    height: 60,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  greenSquare: {
+    width: 40,
+    height: 40,
+    backgroundColor: '#4CAF50',
+    borderRadius: 5,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  blackSquare: {
+    width: 40,
+    height: 40,
+    backgroundColor: 'black',
+    borderRadius: 12,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  // --- MODAL STYLES ---
+  modalContainer: {
+    flex: 1,
+    backgroundColor: 'rgba(0,0,0,0.95)',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+
+  modalImage: {
+    width: '100%',
+    height: '80%',
+    resizeMode: 'contain',
+  },
+
+  modalClose: {
+    position: 'absolute',
+    top: 50,
+    right: 20,
+    zIndex: 10,
   },
 });

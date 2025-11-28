@@ -3,7 +3,7 @@ import { useRouter } from 'expo-router';
 import { getAuth, signOut } from 'firebase/auth';
 import React, { useState } from 'react';
 import { Alert, StyleSheet, Switch, Text, TouchableOpacity, View } from 'react-native';
-import app from '../firebaseConfig'; // your firebase config
+import app from '../firebaseConfig';
 
 const SettingsScreen = () => {
   const [darkMode, setDarkMode] = useState(false);
@@ -14,7 +14,7 @@ const SettingsScreen = () => {
     signOut(auth)
       .then(() => {
         Alert.alert("Logged out", "You have been successfully logged out.");
-        router.replace("/login"); // redirect to login page
+        router.replace("/login");
       })
       .catch((error) => {
         Alert.alert("Logout Error", error.message);
@@ -86,12 +86,12 @@ const SettingsScreen = () => {
         <TouchableOpacity onPress={() => router.push("/Home")}>
           <Ionicons name="home-outline" size={24} />
         </TouchableOpacity>
-        <TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push("/Search")}>
           <Ionicons name="compass-outline" size={24} />
         </TouchableOpacity>
 
-        {/* ADD ICON WRAPPED IN BLACK SQUARE */}
-        <TouchableOpacity>
+        <TouchableOpacity onPress={() => router.push("/Add")}>
           <View style={styles.blackSquare}>
             <Ionicons name="add" size={28} color="white" />
           </View>
@@ -100,11 +100,11 @@ const SettingsScreen = () => {
         <TouchableOpacity onPress={() => router.push("/Notification")}>
           <Ionicons name="notifications-outline" size={24} />
         </TouchableOpacity>
-        <TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push("/Profile")}>
           <Ionicons name="person-outline" size={24} />
         </TouchableOpacity>
       </View>
-
     </View>
   );
 };
