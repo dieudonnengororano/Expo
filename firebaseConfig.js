@@ -1,9 +1,8 @@
-// firebaseConfig.js
 import { initializeApp } from "firebase/app";
 import { getAuth } from "firebase/auth";
 import { getFirestore } from "firebase/firestore";
 
-
+// Firebase config
 const firebaseConfig = {
   apiKey: "AIzaSyDYyBa8prScOxavkcX80O1Nz4bfJNw4g7s",
   authDomain: "user-profile-d0427.firebaseapp.com",
@@ -13,9 +12,10 @@ const firebaseConfig = {
   appId: "1:159021630284:web:0e0e0772958fea2526c5e9",
 };
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Export auth and firestore so you can use them in your app
+// Export auth and firestore
 export const auth = getAuth(app);
 export const db = getFirestore(app);
 

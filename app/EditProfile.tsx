@@ -27,6 +27,20 @@ export default function EditProfileScreen() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
 
+  // Request media permissions on component mount
+  useEffect(() => {
+    const getPermissions = async () => {
+      const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+      if (status !== "granted") {
+        Alert.alert(
+          "Permission Required",
+          "We need permission to access your photos. Please grant permission to continue."
+        );
+      }
+    };
+    getPermissions();
+  }, []);
+
   // Fetch user profile
   useEffect(() => {
     const fetchProfile = async () => {
@@ -51,6 +65,17 @@ export default function EditProfileScreen() {
 
   // Pick image from device
   const pickImage = async () => {
+    // Request permission when the user presses the button
+    const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
+    if (status !== "granted") {
+      Alert.alert(
+        "Permission Required",
+        "We need permission to access your photos. Please grant permission to continue."
+      );
+      return; // Exit the function if permission is not granted
+    }
+
+    // If permission is granted, launch the image picker
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       quality: 0.7,
@@ -172,21 +197,34 @@ export default function EditProfileScreen() {
         </TouchableOpacity>
       </ScrollView>
 
-      {/* Bottom Nav */}
+      {/* Bottom Nav with All Icons */}
       <View style={styles.bottomNav}>
-        <TouchableOpacity onPress={() => router.push("/Home")}>
+        <TouchableOpacity onPress={() => router.push("/Home")} style={styles.iconContainer}>
           <Ionicons name="home-outline" size={28} />
         </TouchableOpacity>
 
-        <TouchableOpacity onPress={() => router.push("/Notification")}>
+        {/* Removed the greenSquare around compass-outline */}
+        <TouchableOpacity onPress={() => router.push("/Explore")} style={styles.iconContainer}>
+          <Ionicons name="compass-outline" size={28} color="black" />
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push("/Add")} style={styles.iconContainer}>
+          <View style={styles.blackSquare}>
+            <Ionicons name="add" size={28} color="white" />
+          </View>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push("/Notification")} style={styles.iconContainer}>
           <Ionicons name="notifications-outline" size={28} />
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push("/Profile")} style={styles.iconContainer}>
+          <Ionicons name="person-outline" size={28} />
         </TouchableOpacity>
       </View>
     </View>
   );
 }
-
-
 
 const styles = StyleSheet.create({
   container: {
@@ -243,12 +281,33 @@ const styles = StyleSheet.create({
   },
 
   bottomNav: {
+    position: "absolute",
+    bottom: 0,
+    left: 0,
+    right: 0,
     height: 70,
-    borderTopWidth: 1,
-    borderColor: "#eee",
+    backgroundColor: "#fff",
     flexDirection: "row",
     justifyContent: "space-around",
     alignItems: "center",
-    backgroundColor: "#fff",
+    borderTopWidth: 1,
+    borderColor: "#eee",
+    borderRadius: 20, // Rounded corners
+  },
+
+  iconContainer: {
+    width: 60,
+    height: 60,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  blackSquare: {
+    width: 40,
+    height: 40,
+    backgroundColor: "#000",
+    justifyContent: "center",
+    alignItems: "center",
+    borderRadius: 8,
   },
 });

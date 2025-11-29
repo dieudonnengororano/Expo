@@ -107,36 +107,36 @@ export default function App() {
           onPress={() => router.push("/Home")}
         >
           <View style={styles.greenSquare}>
-            <Ionicons name="home-outline" size={32} color="black" />
+            <Ionicons name="home-outline" size={28} color="black" />
           </View>
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.iconContainer}
-          onPress={() => router.push("/Search")}
+          onPress={() => router.push("/Explore")}
         >
-          <Ionicons name="compass-outline" size={32} color="#000" />
+          <Ionicons name="compass-outline" size={28} color="#000" />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.addBtn}
           onPress={() => router.push("/Add")}
         >
-          <Ionicons name="add" size={32} color="white" />
+          <Ionicons name="add" size={28} color="white" />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.iconContainer}
           onPress={() => router.push("/Notification")}
         >
-          <Ionicons name="notifications-outline" size={32} color="#000" />
+          <Ionicons name="notifications-outline" size={28} color="#000" />
         </TouchableOpacity>
 
         <TouchableOpacity
           style={styles.iconContainer}
           onPress={() => router.push("/Profile")}
         >
-          <Ionicons name="person-outline" size={32} color="#000" />
+          <Ionicons name="person-outline" size={28} color="#000" />
         </TouchableOpacity>
       </View>
 

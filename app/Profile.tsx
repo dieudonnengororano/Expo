@@ -181,12 +181,13 @@ const ProfileScreen = () => {
 
       {/* FOOTER */}
       <View style={styles.footer}>
+
         <TouchableOpacity onPress={() => router.push("/Home")} style={styles.iconContainer}>
-          <Ionicons name="home-outline" size={32} />
+          <Ionicons name="home-outline" size={28} />
         </TouchableOpacity>
 
-        <TouchableOpacity style={styles.iconContainer}>
-          <Ionicons name="compass-outline" size={32} />
+        <TouchableOpacity onPress={() => router.push("/Explore")} style={styles.iconContainer}>
+          <Ionicons name="compass-outline" size={28} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.iconContainer}>
@@ -196,12 +197,12 @@ const ProfileScreen = () => {
         </TouchableOpacity>
 
         <TouchableOpacity onPress={() => router.push("/Notification")} style={styles.iconContainer}>
-          <Ionicons name="notifications-outline" size={32} />
+          <Ionicons name="notifications-outline" size={28} />
         </TouchableOpacity>
 
         <TouchableOpacity style={styles.iconContainer}>
           <View style={styles.greenSquare}>
-            <Ionicons name="person-outline" size={32} />
+            <Ionicons name="person-outline" size={28} />
           </View>
         </TouchableOpacity>
       </View>

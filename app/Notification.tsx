@@ -127,20 +127,21 @@ export default function Notifications() {
     style={styles.iconContainer}
     onPress={() => router.push("/Home")}
   >
-    <Ionicons name="home-outline" size={32} color="#000" />
+    <Ionicons name="home-outline" size={28} color="#000" />
   </TouchableOpacity>
 
-  <TouchableOpacity style={styles.iconContainer}>
-    <Ionicons name="compass-outline" size={32} color="#000" />
+  <TouchableOpacity style={styles.iconContainer}
+  onPress={() => router.push("/Explore")}>
+    <Ionicons name="compass-outline" size={28} color="#000" />
   </TouchableOpacity>
 
   <TouchableOpacity style={styles.addBtn}>
-    <Ionicons name="add" size={32} color="white" />
+    <Ionicons name="add" size={28} color="white" />
   </TouchableOpacity>
 
   <TouchableOpacity style={styles.iconContainer}>
     <View style={styles.greenSquare}>
-      <Ionicons name="notifications-outline" size={32} color="black" />
+      <Ionicons name="notifications-outline" size={28} color="black" />
     </View>
   </TouchableOpacity>
 
@@ -148,7 +149,7 @@ export default function Notifications() {
     style={styles.iconContainer}
     onPress={() => router.push("/Profile")} // <- UPDATED: navigate to Profile screen
   >
-    <Ionicons name="person-outline" size={32} color="#000" />
+    <Ionicons name="person-outline" size={28} color="#000" />
   </TouchableOpacity>
 </View>
 
