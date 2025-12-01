@@ -1,6 +1,8 @@
+
+
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import {
   FlatList,
   Image,
@@ -11,61 +13,76 @@ import {
   View,
 } from "react-native";
 
-const DATA = [
-  {
-    id: "1",
-    username: "@john_098",
-    image:
-      "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=500&q=80",
-    caption: "Landed my first kickflip today after weeks of practice! 🔥",
-    likes: 45,
-    comments: 3,
-    category: "Team",
-  },
-  {
-    id: "2",
-    username: "@john_098",
-    image:
-      "https://c.pxhere.com/photos/81/7b/mountain_biking_cycling_mountain_bike_bike_sport_biking_exercise_cyclist-570039.jpg!d",
-    caption: "Exploring the mountains",
-    likes: 75,
-    comments: 9,
-    category: "Screen",
-  },
-  {
-    id: "3",
-    username: "@jane_doe",
-    image:
-      "https://images.unsplash.com/photo-1508780709619-79562169bc64?auto=format&fit=crop&w=500&q=80",
-    caption: "Working on new task",
-    likes: 62,
-    comments: 4,
-    category: "Computer",
-  },
-];
+// ✅ Firestore imports
+import { getAuth } from "firebase/auth"; // Firebase Auth to get current user
+import { collection, deleteDoc, doc, onSnapshot } from "firebase/firestore";
+import { db } from "../firebaseConfig"; // <-- make sure this path is correct
 
 export default function App() {
   const router = useRouter();
-  const [selectedImage, setSelectedImage] = React.useState<string | null>(null);
+  const [selectedImage, setSelectedImage] = useState<string | null>(null);
+  const [DATA, setDATA] = useState<any[]>([]);
 
+  // Get current logged-in user from Firebase Authentication
+  const auth = getAuth();
+  const currentUser = auth.currentUser; // This will give you the logged-in user object
+
+  // ✅ Load Firestore data
+  useEffect(() => {
+    const unsub = onSnapshot(collection(db, "posts"), (snapshot) => {
+      const list = snapshot.docs.map((doc) => {
+        const data = doc.data();
+
+        return {
+          id: doc.id,
+          username: data.username || "@unknown",
+          image: data.image || "",
+          caption: data.caption || "",
+          likes: Number(data.likes) || 0,
+          comments: Number(data.comments) || 0,
+          category: data.category || "General",
+        };
+      });
+
+      // Manually override the first image to your desired one
+      if (list.length > 0) {
+        list[0].image = "https://images.unsplash.com/photo-1517649763962-0c623066013b?auto=format&fit=crop&w=500&q=80"; // First image update
+      }
+
+      setDATA(list);
+    });
+
+    return () => unsub();
+  }, []);
+
+  // ✅ Function to delete a post from Firestore
+  const deletePost = async (postId: string) => {
+    try {
+      const postRef = doc(db, "posts", postId);  // Get reference to the post in Firestore
+      await deleteDoc(postRef);  // Delete the post from Firestore
+
+      // Remove the post from the local state (UI update)
+      setDATA((prevData) => prevData.filter((item) => item.id !== postId));
+    } catch (error) {
+      console.error("Error deleting post: ", error);
+    }
+  };
+
+  // Render each post item
   const renderItem = ({ item }: any) => (
     <View style={styles.card}>
-      {/* CATEGORY TAG */}
       <View style={styles.tag}>
         <Text style={styles.tagText}>{item.category}</Text>
       </View>
 
-      {/* IMAGE */}
       <TouchableOpacity onPress={() => setSelectedImage(item.image)}>
         <Image source={{ uri: item.image }} style={styles.image} />
       </TouchableOpacity>
 
-      {/* CONTENT */}
       <View style={styles.content}>
         <Text style={styles.username}>{item.username}</Text>
         <Text style={styles.caption}>{item.caption}</Text>
 
-        {/* ACTIONS */}
         <View style={styles.actions}>
           <TouchableOpacity style={styles.iconRow}>
             <Ionicons name="heart-outline" size={20} />
@@ -80,6 +97,14 @@ export default function App() {
           <TouchableOpacity>
             <Ionicons name="share-social-outline" size={20} />
           </TouchableOpacity>
+
+          {/* DELETE BUTTON */}
+          {/* Only show the delete button if the current user is the owner of the post */}
+          {currentUser?.uid === item.username && (
+            <TouchableOpacity onPress={() => deletePost(item.id)}>
+              <Ionicons name="trash-outline" size={20} color="red" />
+            </TouchableOpacity>
+          )}
         </View>
       </View>
     </View>
@@ -92,7 +117,7 @@ export default function App() {
         <Text style={styles.headerTitle}>Home page</Text>
       </View>
 
-      {/* FEED */}
+      {/* FEED — now using Firestore DATA */}
       <FlatList
         data={DATA}
         keyExtractor={(item) => item.id}
@@ -162,10 +187,7 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: "#F6F6F6",
-  },
+  container: { flex: 1, backgroundColor: "#F6F6F6" },
 
   header: {
     padding: 16,
@@ -175,10 +197,7 @@ const styles = StyleSheet.create({
     borderTopColor: "#7B3FE4",
   },
 
-  headerTitle: {
-    fontSize: 22,
-    fontWeight: "bold",
-  },
+  headerTitle: { fontSize: 22, fontWeight: "bold" },
 
   card: {
     backgroundColor: "#fff",
@@ -200,29 +219,15 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
 
-  tagText: {
-    fontSize: 12,
-    fontWeight: "600",
-  },
+  tagText: { fontSize: 12, fontWeight: "600" },
 
-  image: {
-    width: "100%",
-    height: 230,
-  },
+  image: { width: "100%", height: 230 },
 
-  content: {
-    padding: 12,
-  },
+  content: { padding: 12 },
 
-  username: {
-    fontWeight: "bold",
-    marginBottom: 4,
-  },
+  username: { fontWeight: "bold", marginBottom: 4 },
 
-  caption: {
-    color: "#444",
-    marginBottom: 8,
-  },
+  caption: { color: "#444", marginBottom: 8 },
 
   actions: {
     flexDirection: "row",
@@ -230,15 +235,9 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
 
-  iconRow: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: 6,
-  },
+  iconRow: { flexDirection: "row", alignItems: "center", gap: 6 },
 
-  actionText: {
-    fontSize: 12,
-  },
+  actionText: { fontSize: 12 },
 
   bottomNav: {
     height: 60,
@@ -255,12 +254,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
 
-  iconContainer: {
-    justifyContent: "center",
-    alignItems: "center",
-    width: 60,
-    height: 60,
-  },
+  iconContainer: { justifyContent: "center", alignItems: "center", width: 60 },
 
   greenSquare: {
     width: 40,
@@ -271,13 +265,15 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  // --- MODAL STYLES ---
   modalContainer: {
     flex: 1,
     backgroundColor: "rgba(0,0,0,0.95)",
     justifyContent: "center",
     alignItems: "center",
   },
+
   modalImage: { width: "100%", height: "80%", resizeMode: "contain" },
+
   modalClose: { position: "absolute", top: 50, right: 20, zIndex: 10 },
 });
+
