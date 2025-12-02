@@ -6,13 +6,13 @@ import { getAuth } from "firebase/auth"; // Import Firebase Authentication
 import { addDoc, collection, doc, getDoc } from "firebase/firestore";
 import React, { useEffect, useState } from "react";
 import {
-    Alert,
-    Image,
-    StyleSheet,
-    Text,
-    TextInput,
-    TouchableOpacity,
-    View,
+  Alert,
+  Image,
+  StyleSheet,
+  Text,
+  TextInput,
+  TouchableOpacity,
+  View,
 } from "react-native";
 import { db } from "../firebaseConfig";
 
@@ -139,7 +139,7 @@ export default function Add() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    padding: 20,
+    padding: 40,
     backgroundColor: "white",
   },
 
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
   },
 
   imagePickBtn: {
-    backgroundColor: "#7B3FE4",
+    backgroundColor: "#C6EE87",
     padding: 12,
     borderRadius: 10,
     alignItems: "center",
@@ -167,7 +167,7 @@ const styles = StyleSheet.create({
   },
 
   imagePickText: {
-    color: "white",
+    color: "black",
     fontSize: 16,
     fontWeight: "500",
   },
@@ -180,7 +180,7 @@ const styles = StyleSheet.create({
   },
 
   button: {
-    backgroundColor: "black",
+    backgroundColor: "#C6EE87",
     padding: 14,
     borderRadius: 10,
     alignItems: "center",
@@ -188,7 +188,7 @@ const styles = StyleSheet.create({
   },
 
   buttonText: {
-    color: "white",
+    color: "black",
     fontSize: 16,
     fontWeight: "bold",
   },

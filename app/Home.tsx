@@ -187,10 +187,13 @@ export default function App() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#F6F6F6" },
+  container: { flex: 1, 
+    backgroundColor: "#F6F6F6", 
+    padding: 0,
+  },
 
   header: {
-    padding: 16,
+    padding: 40,
     backgroundColor: "#fff",
     borderBottomWidth: 1,
     borderTopWidth: 4,
