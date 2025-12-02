@@ -27,7 +27,7 @@ export default function EditProfileScreen() {
   const [loading, setLoading] = useState(true);
   const [uploading, setUploading] = useState(false);
 
-  // Request media permissions on component mount
+  // Request media permissions
   useEffect(() => {
     const getPermissions = async () => {
       const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -41,7 +41,7 @@ export default function EditProfileScreen() {
     getPermissions();
   }, []);
 
-  // Fetch user profile
+  // Fetch user profile from Firestore
   useEffect(() => {
     const fetchProfile = async () => {
       const user = auth.currentUser;
@@ -65,17 +65,15 @@ export default function EditProfileScreen() {
 
   // Pick image from device
   const pickImage = async () => {
-    // Request permission when the user presses the button
     const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (status !== "granted") {
       Alert.alert(
         "Permission Required",
         "We need permission to access your photos. Please grant permission to continue."
       );
-      return; // Exit the function if permission is not granted
+      return;
     }
 
-    // If permission is granted, launch the image picker
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ImagePicker.MediaTypeOptions.Images,
       quality: 0.7,
@@ -83,31 +81,31 @@ export default function EditProfileScreen() {
 
     if (!result.canceled) {
       const uri = result.assets[0].uri;
-      const url = await uploadImage(uri);
-      if (url) setPhotoURL(url);
+      await uploadImage(uri);
     }
   };
 
-  // Upload to Firebase Storage
+  // Upload image to Firebase Storage and update Firestore
   const uploadImage = async (uri: string) => {
     setUploading(true);
     try {
       const user = auth.currentUser;
-      if (!user) return null;
+      if (!user) return;
 
       const response = await fetch(uri);
       const blob = await response.blob();
 
-      // Storage reference path: profilePhotos/{userId}.jpg
       const storageRef = ref(storage, `profilePhotos/${user.uid}.jpg`);
       await uploadBytes(storageRef, blob);
 
+      // Get download URL from Firebase Storage
       const url = await getDownloadURL(storageRef);
 
-      // Update Firestore immediately to propagate the image everywhere
+      // Update Firestore with proper URL
       const docRef = doc(db, "users", user.uid);
       await updateDoc(docRef, { photoURL: url });
 
+      setPhotoURL(url); // Update state to refresh UI
       return url;
     } catch (err) {
       Alert.alert("Upload error", "Failed to upload image.");
@@ -117,7 +115,7 @@ export default function EditProfileScreen() {
     }
   };
 
-  // Save profile edits
+  // Save profile edits (without overwriting photoURL)
   const handleSave = async () => {
     if (!username.trim() || !fullName.trim()) {
       Alert.alert("Validation Error", "Username and Full Name cannot be empty.");
@@ -130,19 +128,20 @@ export default function EditProfileScreen() {
       if (!user) return;
 
       const docRef = doc(db, "users", user.uid);
+
       await updateDoc(docRef, {
         username,
         fullName,
         bio,
-        photoURL,
       });
 
       Alert.alert("Profile Updated!", "Your profile has been saved.");
       router.back();
     } catch (err: any) {
       Alert.alert("Error", err.message);
+    } finally {
+      setLoading(false);
     }
-    setLoading(false);
   };
 
   if (loading) {
@@ -158,16 +157,18 @@ export default function EditProfileScreen() {
       <ScrollView contentContainerStyle={styles.container}>
         {/* Profile Photo */}
         <Text style={styles.label}>Profile Photo</Text>
-        <TouchableOpacity onPress={pickImage}>
+        <TouchableOpacity
+          onPress={pickImage}
+          disabled={uploading}
+          style={styles.photoCircleLeft}
+        >
           {photoURL ? (
             <Image
               source={{ uri: photoURL + "?t=" + new Date().getTime() }}
               style={styles.image}
             />
           ) : (
-            <View style={styles.imagePlaceholder}>
-              <Text>Select Photo</Text>
-            </View>
+            <Text style={styles.selectTextInside}>Select Photo</Text>
           )}
         </TouchableOpacity>
 
@@ -186,24 +187,17 @@ export default function EditProfileScreen() {
           multiline
         />
 
-        <TouchableOpacity
-          style={styles.button}
-          onPress={handleSave}
-          disabled={uploading}
-        >
-          <Text style={styles.buttonText}>
-            {uploading ? "Uploading..." : "Save Changes"}
-          </Text>
+        <TouchableOpacity style={styles.button} onPress={handleSave} disabled={uploading}>
+          <Text style={styles.buttonText}>{uploading ? "Uploading..." : "Save Changes"}</Text>
         </TouchableOpacity>
       </ScrollView>
 
-      {/* Bottom Nav with All Icons */}
+      {/* Bottom Nav */}
       <View style={styles.bottomNav}>
         <TouchableOpacity onPress={() => router.push("/Home")} style={styles.iconContainer}>
           <Ionicons name="home-outline" size={28} />
         </TouchableOpacity>
 
-        {/* Removed the greenSquare around compass-outline */}
         <TouchableOpacity onPress={() => router.push("/Explore")} style={styles.iconContainer}>
           <Ionicons name="compass-outline" size={28} color="black" />
         </TouchableOpacity>
@@ -242,6 +236,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     padding: 10,
     marginTop: 5,
+    width: "100%",
   },
 
   button: {
@@ -250,6 +245,7 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     marginTop: 20,
     alignItems: "center",
+    width: "100%",
   },
 
   buttonText: {
@@ -257,21 +253,31 @@ const styles = StyleSheet.create({
     color: "#000",
   },
 
-  image: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    marginTop: 10,
-  },
-
-  imagePlaceholder: {
-    width: 100,
-    height: 100,
-    borderRadius: 50,
-    backgroundColor: "#eee",
+  // Photo circle aligned to left
+  photoCircleLeft: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+    borderWidth: 2,
+    borderColor: "#C6EE87",
     justifyContent: "center",
     alignItems: "center",
-    marginTop: 10,
+    overflow: "hidden",
+    backgroundColor: "#fff",
+    marginVertical: 15,
+    alignSelf: "flex-start", // Align left
+  },
+
+  image: {
+    width: 120,
+    height: 120,
+    borderRadius: 60,
+  },
+
+  selectTextInside: {
+    color: "#555",
+    fontWeight: "500",
+    textAlign: "center",
   },
 
   loadingContainer: {
@@ -292,7 +298,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     borderTopWidth: 1,
     borderColor: "#eee",
-    borderRadius: 20, // Rounded corners
+    borderRadius: 20,
   },
 
   iconContainer: {

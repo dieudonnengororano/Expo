@@ -279,4 +279,3 @@ const styles = StyleSheet.create({
 
   modalClose: { position: "absolute", top: 50, right: 20, zIndex: 10 },
 });
-
