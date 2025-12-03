@@ -161,25 +161,115 @@ export default function Notifications() {
 
 /* ================== STYLES ================== */
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: "#fff" },
-  header: { padding: 40, borderBottomWidth: 1, borderColor: "#eee" },
-  headerTitle: { fontSize: 22, fontWeight: "bold" },
-  sectionTitle: { fontWeight: "bold", fontSize: 16, marginTop: 20, marginLeft: 16, marginBottom: 10 },
-  row: { flexDirection: "row", alignItems: "center", paddingHorizontal: 16, paddingVertical: 12 },
-  avatar: { width: 50, height: 50, borderRadius: 30 },
-  textBox: { flex: 1, marginLeft: 10 },
-  text: { fontSize: 14 },
-  username: { fontWeight: "bold" },
-  time: { color: "gray", fontSize: 12 },
-  postImg: { width: 45, height: 45, borderRadius: 6 },
-  followBtn: { backgroundColor: "#A3E635", paddingHorizontal: 18, paddingVertical: 8, borderRadius: 8 },
-  followText: { fontWeight: "bold" },
-  bottomNav: { height: 70, borderTopWidth: 1, borderColor: "#eee", flexDirection: "row", justifyContent: "space-around", alignItems: "center" },
-  iconContainer: { width: 60, height: 60, justifyContent: "center", alignItems: "center" },
-  greenSquare: { width: 40, height: 40, backgroundColor: "#4CAF50", borderRadius: 5, justifyContent: "center", alignItems: "center" },
-  addBtn: { backgroundColor: "black", padding: 10, borderRadius: 12 },
+  // Container
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
+  },
 
-  // Modal styles
-  modalContainer: { flex: 1, backgroundColor: "rgba(0,0,0,0.9)", justifyContent: "center", alignItems: "center" },
-  fullImage: { width: "100%", height: "100%" },
+  // Header
+  header: {
+    padding: 40,
+    borderBottomWidth: 1,
+    borderColor: "#eee",
+  },
+  headerTitle: {
+    fontSize: 22,
+    fontWeight: "bold",
+  },
+
+  // Section titles
+  sectionTitle: {
+    fontWeight: "bold",
+    fontSize: 16,
+    marginTop: 20,
+    marginLeft: 16,
+    marginBottom: 10,
+  },
+
+  // Notification row
+  row: {
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+  },
+  avatar: {
+    width: 50,
+    height: 50,
+    borderRadius: 30,
+  },
+  textBox: {
+    flex: 1,
+    marginLeft: 10,
+  },
+  text: {
+    fontSize: 14,
+  },
+  username: {
+    fontWeight: "bold",
+  },
+  time: {
+    color: "gray",
+    fontSize: 12,
+  },
+
+  // Post image
+  postImg: {
+    width: 45,
+    height: 45,
+    borderRadius: 6,
+  },
+
+  // Follow button
+  followBtn: {
+    backgroundColor: "#A3E635",
+    paddingHorizontal: 18,
+    paddingVertical: 8,
+    borderRadius: 8,
+  },
+  followText: {
+    fontWeight: "bold",
+  },
+
+  // Bottom navigation
+  bottomNav: {
+    height: 70,
+    borderTopWidth: 1,
+    borderColor: "#eee",
+    flexDirection: "row",
+    justifyContent: "space-around",
+    alignItems: "center",
+  },
+  iconContainer: {
+    width: 60,
+    height: 60,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  greenSquare: {
+    width: 40,
+    height: 40,
+    backgroundColor: "#4CAF50",
+    borderRadius: 5,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  addBtn: {
+    backgroundColor: "black",
+    padding: 10,
+    borderRadius: 12,
+  },
+
+  // Modal
+  modalContainer: {
+    flex: 1,
+    backgroundColor: "rgba(0,0,0,0.9)",
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  fullImage: {
+    width: "100%",
+    height: "100%",
+  },
 });
