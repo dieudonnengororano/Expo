@@ -1,7 +1,7 @@
-import { FontAwesome, Ionicons } from "@expo/vector-icons";
+import { Ionicons } from "@expo/vector-icons";
 import { Link, useRouter } from "expo-router";
 import { getAuth, signInWithEmailAndPassword } from "firebase/auth";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import {
   ActivityIndicator,
   Alert,
@@ -21,18 +21,8 @@ export default function LoginScreen() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
-  const [currentTime, setCurrentTime] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
-
-  // Optional: Show current time
-  useEffect(() => {
-    const interval = setInterval(() => {
-      const now = new Date();
-      setCurrentTime(now.toLocaleTimeString());
-    }, 1000);
-    return () => clearInterval(interval);
-  }, []);
 
   const handleLogin = () => {
     if (!email || !password) {
@@ -44,7 +34,7 @@ export default function LoginScreen() {
     signInWithEmailAndPassword(auth, email, password)
       .then((userCredential) => {
         Alert.alert("Welcome Back!", `Hello ${userCredential.user.email}!`);
-        router.push("/Profile"); // Navigate to home
+        router.push("/Profile"); // Navigate to profile
       })
       .catch((error) => {
         Alert.alert("Login Error", error.message);
@@ -55,12 +45,8 @@ export default function LoginScreen() {
   return (
     <ScrollView contentContainerStyle={styles.container}>
       <View style={styles.content}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Text style={styles.time}>{currentTime}</Text>
-          <Text style={styles.brand}>BurBest</Text>
-          <Text style={styles.title}>Welcome back!</Text>
-        </View>
+        <Text style={styles.brand}>BurBest</Text>
+        <Text style={styles.title}>Welcome back!</Text>
 
         {/* Email Input */}
         <TextInput
@@ -93,7 +79,7 @@ export default function LoginScreen() {
           </TouchableOpacity>
         </View>
 
-        {/* Remember me + Forgot password */}
+        {/* Remember me */}
         <View style={styles.row}>
           <TouchableOpacity
             style={styles.rememberBox}
@@ -104,10 +90,6 @@ export default function LoginScreen() {
               {remember && <Ionicons name="checkmark" size={14} color="white" />}
             </View>
             <Text style={styles.rememberText}>Remember me</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity>
-            <Text style={styles.linkSmall}>Forgot password?</Text>
           </TouchableOpacity>
         </View>
 
@@ -127,75 +109,40 @@ export default function LoginScreen() {
             Create account here
           </Link>
         </View>
-
-        {/* Divider */}
-        <View style={styles.divider}>
-          <View style={styles.line} />
-          <Text style={styles.dividerText}>Or continue with</Text>
-          <View style={styles.line} />
-        </View>
-
-        {/* Social Buttons */}
-        <View style={styles.socialSection}>
-          <TouchableOpacity style={styles.socialButton}>
-            <FontAwesome
-              name="google"
-              size={20}
-              color="black"
-              style={styles.socialLogoLeft}
-            />
-            <Text style={styles.socialText}>Continue with Google</Text>
-          </TouchableOpacity>
-
-          <TouchableOpacity style={styles.socialButton}>
-            <Ionicons
-              name="logo-apple"
-              size={20}
-              color="black"
-              style={styles.socialLogoLeft}
-            />
-            <Text style={styles.socialText}>Continue with Apple ID</Text>
-          </TouchableOpacity>
-        </View>
-      </View>
-
-      {/* Terms at bottom */}
-      <View style={styles.bottomSection}>
-        <Text style={styles.terms}>
-          By signing in, you agree to our{" "}
-          <Text style={styles.linkSmall}>Terms & Conditions</Text> and{" "}
-          <Text style={styles.linkSmall}>Privacy Policy</Text>.
-        </Text>
       </View>
     </ScrollView>
   );
 }
 
-// Styles (same as your previous design)
 const styles = StyleSheet.create({
   container: {
     flexGrow: 1,
-    padding: 24,
+    padding: 35,
     backgroundColor: "#FFFFFF",
-    justifyContent: "space-between",
+    justifyContent: "center",
   },
   content: {
     flexGrow: 1,
   },
-  bottomSection: {
-    alignItems: "center",
-    marginTop: 40,
-    marginBottom: 20,
+  brand: {
+    fontSize: 22,
+    fontWeight: "700",
+    color: "black",
   },
-  header: {
-    alignItems: "flex-start",
-    marginBottom: 20,
+  title: {
+    fontSize: 28,
+    fontWeight: "700",
+    marginVertical: 20,
   },
-  time: { color: "#666", fontSize: 13, marginBottom: 8 },
-  brand: { fontSize: 22, fontWeight: "700", color: "black" },
-  title: { fontSize: 28, fontWeight: "700", marginVertical: 20 },
-  inputWrapper: { position: "relative", marginBottom: 12 },
-  eyeIcon: { position: "absolute", right: 14, top: "35%" },
+  inputWrapper: {
+    position: "relative",
+    marginBottom: 12,
+  },
+  eyeIcon: {
+    position: "absolute",
+    right: 14,
+    top: "35%",
+  },
   input: {
     borderWidth: 1,
     borderColor: "#ddd",
@@ -210,7 +157,10 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 16,
   },
-  rememberBox: { flexDirection: "row", alignItems: "center" },
+  rememberBox: {
+    flexDirection: "row",
+    alignItems: "center",
+  },
   checkbox: {
     width: 18,
     height: 18,
@@ -222,30 +172,34 @@ const styles = StyleSheet.create({
     backgroundColor: "#fff",
     marginRight: 6,
   },
-  checkboxChecked: { backgroundColor: "#A9E59F", borderColor: "#7BC47F" },
-  rememberText: { marginLeft: 0, color: "#444" },
-  buttonPrimary: { backgroundColor: "#C6EE87", paddingVertical: 14, borderRadius: 8, marginTop: 6 },
-  buttonText: { color: "black", textAlign: "center", fontWeight: "600" },
-  footer: { flexDirection: "row", justifyContent: "center", marginTop: 18, marginBottom: 10 },
-  linkText: { marginLeft: 6, color: "black", fontWeight: "600" },
-  divider: { flexDirection: "row", alignItems: "center", marginVertical: 16 },
-  line: { flex: 1, height: 1, backgroundColor: "#ccc" },
-  dividerText: { marginHorizontal: 8, color: "#666", fontSize: 14 },
-  socialSection: { marginTop: 10, marginBottom: 20 },
-  socialButton: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "center",
-    backgroundColor: "#fff",
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 8,
-    paddingVertical: 14,
-    marginBottom: 12,
-    position: "relative",
+  checkboxChecked: {
+    backgroundColor: "#A9E59F",
+    borderColor: "#7BC47F",
   },
-  socialLogoLeft: { position: "absolute", left: 16 },
-  socialText: { color: "black", fontWeight: "600", textAlign: "center", flex: 1 },
-  terms: { textAlign: "center", color: "#666", fontSize: 13, lineHeight: 18 },
-  linkSmall: { color: "black", fontWeight: "600" },
+  rememberText: {
+    marginLeft: 0,
+    color: "#444",
+  },
+  buttonPrimary: {
+    backgroundColor: "#C6EE87",
+    paddingVertical: 14,
+    borderRadius: 8,
+    marginTop: 6,
+  },
+  buttonText: {
+    color: "black",
+    textAlign: "center",
+    fontWeight: "600",
+  },
+  footer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    marginTop: 18,
+    marginBottom: 10,
+  },
+  linkText: {
+    marginLeft: 6,
+    color: "black",
+    fontWeight: "600",
+  },
 });

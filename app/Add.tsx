@@ -1,5 +1,4 @@
 
-
 // app/Add.tsx
 import * as ImagePicker from "expo-image-picker";
 import { getAuth } from "firebase/auth"; // Import Firebase Authentication

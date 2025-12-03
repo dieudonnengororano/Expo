@@ -186,9 +186,11 @@ export default function App() {
   );
 }
 
+
 const styles = StyleSheet.create({
-  container: { flex: 1, 
-    backgroundColor: "#F6F6F6", 
+  container: {
+    flex: 1,
+    backgroundColor: "#F6F6F6",
     padding: 0,
   },
 
@@ -200,7 +202,10 @@ const styles = StyleSheet.create({
     borderTopColor: "#7B3FE4",
   },
 
-  headerTitle: { fontSize: 22, fontWeight: "bold" },
+  headerTitle: {
+    fontSize: 22,
+    fontWeight: "bold",
+  },
 
   card: {
     backgroundColor: "#fff",
@@ -222,15 +227,29 @@ const styles = StyleSheet.create({
     zIndex: 10,
   },
 
-  tagText: { fontSize: 12, fontWeight: "600" },
+  tagText: {
+    fontSize: 12,
+    fontWeight: "600",
+  },
 
-  image: { width: "100%", height: 230 },
+  image: {
+    width: "100%",
+    height: 230,
+  },
 
-  content: { padding: 12 },
+  content: {
+    padding: 12,
+  },
 
-  username: { fontWeight: "bold", marginBottom: 4 },
+  username: {
+    fontWeight: "bold",
+    marginBottom: 4,
+  },
 
-  caption: { color: "#444", marginBottom: 8 },
+  caption: {
+    color: "#444",
+    marginBottom: 8,
+  },
 
   actions: {
     flexDirection: "row",
@@ -238,9 +257,15 @@ const styles = StyleSheet.create({
     paddingTop: 4,
   },
 
-  iconRow: { flexDirection: "row", alignItems: "center", gap: 6 },
+  iconRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 6,
+  },
 
-  actionText: { fontSize: 12 },
+  actionText: {
+    fontSize: 12,
+  },
 
   bottomNav: {
     height: 60,
@@ -257,7 +282,11 @@ const styles = StyleSheet.create({
     borderRadius: 12,
   },
 
-  iconContainer: { justifyContent: "center", alignItems: "center", width: 60 },
+  iconContainer: {
+    justifyContent: "center",
+    alignItems: "center",
+    width: 60,
+  },
 
   greenSquare: {
     width: 40,
@@ -275,7 +304,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
   },
 
-  modalImage: { width: "100%", height: "80%", resizeMode: "contain" },
+  modalImage: {
+    width: "100%",
+    height: "80%",
+    resizeMode: "contain",
+  },
 
-  modalClose: { position: "absolute", top: 50, right: 20, zIndex: 10 },
+  modalClose: {
+    position: "absolute",
+    top: 50,
+    right: 20,
+    zIndex: 10,
+  },
 });
